@@ -1,4 +1,4 @@
-# Etiketa (working name): design and build plan, 27 Dec 2026
+# PickBright: design and build plan, 27 Dec 2026
 
 **Why:** a public app, similar in idea to GreenPoint, for GR, NL, BE, DE, PL, RO, UK. Pick a country, scan a barcode, see a score and the reason. This first version exists to be tried in shops and to measure how often products are found.
 

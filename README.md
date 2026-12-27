@@ -1,4 +1,4 @@
-# Etiketa (working name)
+# PickBright
 Scan food and cosmetics, get a 0-100 score with the reason. See `docs/design.md`.
 
 - `npm test`, `npm run build`, `npm run preview`
