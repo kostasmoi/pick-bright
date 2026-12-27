@@ -1,7 +1,8 @@
-export const LANGS = { el: 'Ελληνικά', en: 'English', nl: 'Nederlands', fr: 'Français', de: 'Deutsch', pl: 'Polski', ro: 'Română' };
+import { MORE } from './i18n-more.js';
+export const LANGS = { el: 'Ελληνικά', en: 'English', nl: 'Nederlands', fr: 'Français', de: 'Deutsch', pl: 'Polski', ro: 'Română', tr: 'Türkçe', uk: 'Українська', ar: 'العربية', zh: '中文' };
 const O = Object.keys(LANGS);
 export const COUNTRIES = [['GR', ['el', 'en'], 0], ['NL', ['nl', 'en'], 0], ['BE', ['nl', 'fr', 'de', 'en'], 1], ['DE', ['de', 'en'], 1], ['PL', ['pl', 'en'], 1], ['RO', ['ro', 'en'], 1], ['UK', ['en'], 1]];
-// Order of every row: el | en | nl | fr | de | pl | ro
+// Order of every row here: el | en | nl | fr | de | pl | ro. The rest (tr | uk | ar | zh) are in i18n-more.js
 const T = `
 GR|Ελλάδα|Greece|Griekenland|Grèce|Griechenland|Grecja|Grecia
 NL|Ολλανδία|Netherlands|Nederland|Pays-Bas|Niederlande|Holandia|Țările de Jos
@@ -306,6 +307,10 @@ c_vegetables|Λαχανικά|Vegetables|Groenten|Légumes|Gemüse|Warzywa|Legum
 c_fruits|Φρούτα|Fruit|Fruit|Fruits|Obst|Owoce|Fructe
 c_meals|Έτοιμα γεύματα|Ready meals|Kant-en-klaar|Plats préparés|Fertiggerichte|Dania gotowe|Mâncare gata
 `.trim().split('\n').map((l) => l.split('|'));
+const X = new Map(MORE.trim().split('\n').map((l) => { const [k, ...v] = l.split('|'); return [k, v]; }));
+for (const r of T) r.push(...(X.get(r[0]) || []));
 export const M = Object.fromEntries(T.map(([k, ...v]) => [k, v]));
 export const problems = T.filter((r) => r.length !== O.length + 1).map((r) => r[0] + ':' + r.length);
+/** Arabic is read from right to left. */
+export const dirOf = (l) => (l === 'ar' ? 'rtl' : 'ltr');
 export const translator = (lang) => { const i = Math.max(0, O.indexOf(lang)); return (k, o) => { let s = M[k]?.[i] ?? M[k]?.[1] ?? k; if (o) for (const [a, b] of Object.entries(o)) s = s.replace(`{${a}}`, b); return s; }; };

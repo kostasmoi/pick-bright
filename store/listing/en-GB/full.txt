@@ -11,7 +11,7 @@ WHAT YOU CAN DO
 • Add a missing product with a photo of its label
 
 COUNTRIES AND LANGUAGES
-Greece, the Netherlands, Belgium, Germany, Poland, Romania and the United Kingdom. 7 languages.
+Greece, the Netherlands, Belgium, Germany, Poland, Romania and the United Kingdom. 11 languages.
 
 HONEST DATA
 Over 900,000 foods and 60,000 cosmetics from the open databases Open Food Facts and Open Beauty Facts. When there is not enough data we do not guess: we tell you there is no score.
@@ -20,3 +20,5 @@ NO ADS
 Works without an account. Label photos are read on your phone.
 
 The score is our own estimate and not medical or dietary advice. For allergies, always read the package.
+
+Product photos: contributors of Open Food Facts, Open Beauty Facts (CC BY-SA). Names and trademarks belong to their owners, who are not connected to PickBright.

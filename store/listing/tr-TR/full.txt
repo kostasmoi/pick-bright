@@ -1,0 +1,24 @@
+Barkodu tara, ne aldığını hemen gör.
+
+PickBright gıda ve kozmetiğe 0 ile 100 arasında puan verir ve nedenini gösterir: şeker, tuz, yağ, lif, katkılar ve içindekiler, sade sözcükler ve renklerle.
+
+NELER YAPABİLİRSİN
+• Kamerayla tara ya da numarayı yaz
+• Puanı neyin yükseltip düşürdüğünü gör
+• Daha iyi puanlı benzer ürünleri bul
+• Kozmetikteki her içeriğin ne işe yaradığını oku
+• Geçmişini, kaydettiklerini, rafını ve rutinini sakla
+• Eksik ürünü etiket fotoğrafıyla ekle
+
+ÜLKELER VE DİLLER
+Almanya, Hollanda, Belçika, Yunanistan, Polonya, Romanya ve Birleşik Krallık. 11 dil.
+
+DÜRÜST VERİ
+Open Food Facts ve Open Beauty Facts açık veri tabanlarından 900.000'den fazla gıda ve 60.000 kozmetik. Veri yetmezse tahmin etmeyiz: puan olmadığını söyleriz.
+
+REKLAMSIZ
+Hesapsız çalışır. Etiket fotoğrafları telefonunda okunur.
+
+Puan kendi tahminimizdir, tıbbi ya da beslenme tavsiyesi değildir. Alerjide her zaman ambalajı oku.
+
+Ürün fotoğrafları: Open Food Facts, Open Beauty Facts (CC BY-SA). Adlar ve markalar sahiplerine aittir; PickBright ile bağlantıları yoktur.

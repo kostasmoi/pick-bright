@@ -14,7 +14,7 @@ L={
 • Προσθέτεις προϊόν που λείπει, με φωτογραφία της ετικέτας
 
 ΧΩΡΕΣ ΚΑΙ ΓΛΩΣΣΕΣ
-Ελλάδα, Ολλανδία, Βέλγιο, Γερμανία, Πολωνία, Ρουμανία και Ηνωμένο Βασίλειο. 7 γλώσσες.
+Ελλάδα, Ολλανδία, Βέλγιο, Γερμανία, Πολωνία, Ρουμανία και Ηνωμένο Βασίλειο. 11 γλώσσες.
 
 ΤΙΜΙΑ ΣΤΟΙΧΕΙΑ
 Πάνω από 900.000 τρόφιμα και 60.000 καλλυντικά από τις ανοιχτές βάσεις Open Food Facts και Open Beauty Facts. Όταν τα στοιχεία δεν φτάνουν, δεν μαντεύουμε: σου λέμε ότι δεν υπάρχει βαθμός.
@@ -36,7 +36,7 @@ WHAT YOU CAN DO
 • Add a missing product with a photo of its label
 
 COUNTRIES AND LANGUAGES
-Greece, the Netherlands, Belgium, Germany, Poland, Romania and the United Kingdom. 7 languages.
+Greece, the Netherlands, Belgium, Germany, Poland, Romania and the United Kingdom. 11 languages.
 
 HONEST DATA
 Over 900,000 foods and 60,000 cosmetics from the open databases Open Food Facts and Open Beauty Facts. When there is not enough data we do not guess: we tell you there is no score.
@@ -58,7 +58,7 @@ WAT JE KUNT DOEN
 • Voeg een ontbrekend product toe met een foto van het etiket
 
 LANDEN EN TALEN
-Nederland, België, Duitsland, Griekenland, Polen, Roemenië en het Verenigd Koninkrijk. 7 talen.
+Nederland, België, Duitsland, Griekenland, Polen, Roemenië en het Verenigd Koninkrijk. 11 talen.
 
 EERLIJKE GEGEVENS
 Meer dan 900.000 voedingsproducten en 60.000 cosmeticaproducten uit de open databanken Open Food Facts en Open Beauty Facts. Zijn er te weinig gegevens, dan gokken we niet: we zeggen dat er geen score is.
@@ -80,7 +80,7 @@ DAS KANNST DU TUN
 • Fehlende Produkte mit einem Foto vom Etikett ergänzen
 
 LÄNDER UND SPRACHEN
-Deutschland, Niederlande, Belgien, Griechenland, Polen, Rumänien und Vereinigtes Königreich. 7 Sprachen.
+Deutschland, Niederlande, Belgien, Griechenland, Polen, Rumänien und Vereinigtes Königreich. 11 Sprachen.
 
 EHRLICHE DATEN
 Über 900.000 Lebensmittel und 60.000 Kosmetikprodukte aus den offenen Datenbanken Open Food Facts und Open Beauty Facts. Reichen die Daten nicht, raten wir nicht: Wir sagen dir, dass es keine Punkte gibt.
@@ -102,7 +102,7 @@ CE QUE TU PEUX FAIRE
 • Ajouter un produit manquant avec une photo de l’étiquette
 
 PAYS ET LANGUES
-Belgique, Pays-Bas, Allemagne, Grèce, Pologne, Roumanie et Royaume-Uni. 7 langues.
+Belgique, Pays-Bas, Allemagne, Grèce, Pologne, Roumanie et Royaume-Uni. 11 langues.
 
 DES DONNÉES HONNÊTES
 Plus de 900 000 aliments et 60 000 cosmétiques issus des bases ouvertes Open Food Facts et Open Beauty Facts. Quand les données manquent, nous ne devinons pas : nous te disons qu’il n’y a pas de note.
@@ -124,7 +124,7 @@ CO MOŻESZ ZROBIĆ
 • Dodać brakujący produkt ze zdjęciem etykiety
 
 KRAJE I JĘZYKI
-Polska, Niemcy, Holandia, Belgia, Grecja, Rumunia i Wielka Brytania. 7 języków.
+Polska, Niemcy, Holandia, Belgia, Grecja, Rumunia i Wielka Brytania. 11 języków.
 
 UCZCIWE DANE
 Ponad 900 000 produktów spożywczych i 60 000 kosmetyków z otwartych baz Open Food Facts i Open Beauty Facts. Gdy danych jest za mało, nie zgadujemy: mówimy, że nie ma oceny.
@@ -146,7 +146,7 @@ CE POȚI FACE
 • Adaugi un produs lipsă cu o fotografie a etichetei
 
 ȚĂRI ȘI LIMBI
-România, Grecia, Germania, Țările de Jos, Belgia, Polonia și Regatul Unit. 7 limbi.
+România, Grecia, Germania, Țările de Jos, Belgia, Polonia și Regatul Unit. 11 limbi.
 
 DATE ONESTE
 Peste 900.000 de alimente și 60.000 de cosmetice din bazele deschise Open Food Facts și Open Beauty Facts. Când datele nu ajung, nu ghicim: îți spunem că nu există punctaj.
@@ -155,6 +155,14 @@ FĂRĂ RECLAME
 Funcționează fără cont. Fotografiile etichetelor sunt citite pe telefonul tău.
 
 Punctajul este estimarea noastră și nu un sfat medical sau nutrițional. Pentru alergii, citește mereu ambalajul.''')}
+def body(scan,intro,h1,items,h2,ctry,h3,data,h4,ads,note): return '\n\n'.join([scan,intro,h1+'\n'+'\n'.join('• '+i for i in items),h2+'\n'+ctry,h3+'\n'+data,h4+'\n'+ads,note])
+L['tr-TR']=('PickBright: gıda ve kozmetik','Gıda ve kozmetiği tara, içinde ne olduğunu 0-100 puanla gör.',body('Barkodu tara, ne aldığını hemen gör.','PickBright gıda ve kozmetiğe 0 ile 100 arasında puan verir ve nedenini gösterir: şeker, tuz, yağ, lif, katkılar ve içindekiler, sade sözcükler ve renklerle.','NELER YAPABİLİRSİN',['Kamerayla tara ya da numarayı yaz','Puanı neyin yükseltip düşürdüğünü gör','Daha iyi puanlı benzer ürünleri bul','Kozmetikteki her içeriğin ne işe yaradığını oku','Geçmişini, kaydettiklerini, rafını ve rutinini sakla','Eksik ürünü etiket fotoğrafıyla ekle'],'ÜLKELER VE DİLLER','Almanya, Hollanda, Belçika, Yunanistan, Polonya, Romanya ve Birleşik Krallık. 11 dil.','DÜRÜST VERİ','Open Food Facts ve Open Beauty Facts açık veri tabanlarından 900.000\'den fazla gıda ve 60.000 kozmetik. Veri yetmezse tahmin etmeyiz: puan olmadığını söyleriz.','REKLAMSIZ','Hesapsız çalışır. Etiket fotoğrafları telefonunda okunur.','Puan kendi tahminimizdir, tıbbi ya da beslenme tavsiyesi değildir. Alerjide her zaman ambalajı oku.'))
+L['uk']=('PickBright: їжа та косметика','Скануй їжу й косметику та дивись, що всередині, з оцінкою від 0 до 100.',body('Відскануй штрихкод і одразу побач, що купуєш.','PickBright дає їжі та косметиці оцінку від 0 до 100 і показує чому: цукор, сіль, жири, клітковина, добавки та інгредієнти, простими словами й кольорами.','ЩО МОЖНА РОБИТИ',['Сканувати камерою або ввести номер','Бачити, що підвищує і що знижує оцінку','Знаходити схожі продукти з кращою оцінкою','Читати, для чого кожен інгредієнт косметики','Зберігати історію, вибране, полицю та догляд','Додати відсутній продукт із фото етикетки'],'КРАЇНИ ТА МОВИ','Польща, Німеччина, Нідерланди, Бельгія, Греція, Румунія та Велика Британія. 11 мов.','ЧЕСНІ ДАНІ','Понад 900 000 продуктів харчування і 60 000 засобів косметики з відкритих баз Open Food Facts і Open Beauty Facts. Коли даних бракує, ми не вгадуємо, а кажемо, що оцінки немає.','БЕЗ РЕКЛАМИ','Працює без акаунта. Фото етикеток зчитуються на телефоні.','Оцінка є нашим власним розрахунком, а не медичною чи дієтичною порадою. При алергії завжди читай упаковку.'))
+L['ar']=('PickBright: أغذية وتجميل','امسح الأغذية ومستحضرات التجميل واعرف محتواها بدرجة من 0 إلى 100.',body('امسح الباركود واعرف فورًا ماذا تشتري.','يعطي PickBright الأغذية ومستحضرات التجميل درجة من 0 إلى 100 ويوضح السبب: السكر والملح والدهون والألياف والمضافات والمكونات، بكلمات بسيطة وألوان.','ماذا يمكنك أن تفعل',['امسح بالكاميرا أو اكتب الرقم','اعرف ما يرفع الدرجة وما يخفضها','اعثر على منتجات مشابهة بدرجة أفضل','اقرأ وظيفة كل مكوّن في مستحضرات التجميل','احتفظ بالسجل والمحفوظات والرف والروتين','أضف منتجًا ناقصًا بصورة لملصقه'],'البلدان واللغات','ألمانيا وهولندا وبلجيكا واليونان وبولندا ورومانيا والمملكة المتحدة. 11 لغة.','بيانات صادقة','أكثر من 900,000 منتج غذائي و60,000 مستحضر تجميل من القاعدتين المفتوحتين Open Food Facts وOpen Beauty Facts. عندما لا تكفي البيانات لا نخمّن، بل نخبرك أنه لا توجد درجة.','بلا إعلانات','يعمل من دون حساب. تُقرأ صور الملصقات على هاتفك.','الدرجة تقدير خاص بنا وليست نصيحة طبية أو غذائية. عند الحساسية اقرأ العبوة دائمًا.'))
+L['zh-CN']=('PickBright：食品与化妆品','扫描食品和化妆品，看看里面有什么，评分 0 到 100。',body('扫描条形码，马上看清你买的是什么。','PickBright 为食品和化妆品打出 0 到 100 分，并用简单的文字和颜色说明原因：糖、盐、脂肪、膳食纤维、添加剂和成分。','你可以',['用相机扫描或输入号码','查看哪些因素加分、哪些减分','找到评分更高的同类产品','了解化妆品中每种成分的作用','保存记录、收藏、架子和日常护理','拍摄标签，添加缺少的产品'],'国家与语言','荷兰、比利时、德国、希腊、波兰、罗马尼亚和英国。11 种语言。','诚实的数据','来自开放数据库 Open Food Facts 和 Open Beauty Facts 的 90 多万种食品和 6 万种化妆品。数据不足时我们不猜测，会告诉你没有评分。','没有广告','无需账户即可使用。标签照片在你的手机上识别。','评分是我们自己的估算，不是医疗或饮食建议。如有过敏，请务必阅读包装。'))
+CR={'el-GR':'Φωτογραφίες προϊόντων: χρήστες των','en-GB':'Product photos: contributors of','nl-NL':'Productfoto\'s: gebruikers van','de-DE':'Produktfotos: Mitwirkende von','fr-FR':'Photos des produits : contributeurs de','pl-PL':'Zdjęcia produktów: użytkownicy','ro':'Fotografii produse: utilizatorii','tr-TR':'Ürün fotoğrafları:','uk':'Фото продуктів: учасники','ar':'صور المنتجات: مساهمو','zh-CN':'产品照片：'}
+IN={'el-GR':'Τα ονόματα και τα σήματα ανήκουν στους κατόχους τους, που δεν συνδέονται με το PickBright.','en-GB':'Names and trademarks belong to their owners, who are not connected to PickBright.','nl-NL':'Namen en merken zijn van hun eigenaren, die niet verbonden zijn met PickBright.','de-DE':'Namen und Marken gehören ihren Inhabern, die nicht mit PickBright verbunden sind.','fr-FR':'Les noms et marques appartiennent à leurs propriétaires, sans lien avec PickBright.','pl-PL':'Nazwy i znaki towarowe należą do ich właścicieli, niezwiązanych z PickBright.','ro':'Numele și mărcile aparțin proprietarilor lor, care nu au legătură cu PickBright.','tr-TR':'Adlar ve markalar sahiplerine aittir; PickBright ile bağlantıları yoktur.','uk':'Назви й торгові марки належать їхнім власникам, не пов\'язаним із PickBright.','ar':'الأسماء والعلامات التجارية ملك لأصحابها ولا صلة لهم بـ PickBright.','zh-CN':'名称和商标归各自所有者所有，与 PickBright 无关联。'}
+L={k:(a,b,c+'\n\n'+CR[k]+' Open Food Facts, Open Beauty Facts (CC BY-SA). '+IN[k]) for k,(a,b,c) in L.items()}
 for k,(a,b,c) in L.items():
     assert len(a)<=30,(k,len(a),a); assert len(b)<=80,(k,len(b)); assert len(c)<=4000
     os.makedirs(D+k,exist_ok=True)

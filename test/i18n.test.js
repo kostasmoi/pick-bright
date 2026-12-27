@@ -1,4 +1,4 @@
 import { it, expect } from 'vitest'; import { M, problems } from '../src/lib/i18n.js'; import { CATS } from '../src/lib/classify.js'; import fs from 'node:fs';
-it('every text exists in all 7 languages', () => { expect(problems).toEqual([]); for (const [k, v] of Object.entries(M)) expect(v.every((x) => x.trim()), k).toBe(true); });
+it('every text exists in all 11 languages', () => { expect(problems).toEqual([]); for (const [k, v] of Object.entries(M)) expect(v.every((x) => x.trim()), k).toBe(true); });
 it('every category and every text used on screen has a translation', () => { for (const [c] of CATS) expect(M['c_' + c], c).toBeTruthy(); const src = fs.readdirSync('src/ui').map((f) => fs.readFileSync('src/ui/' + f, 'utf8')).join('\n'); for (const m of src.matchAll(/\bt\('(\w+)'\s*[,)]/g)) expect(M[m[1]], m[1]).toBeTruthy(); });
 it('placeholders match across languages', () => { for (const [k, v] of Object.entries(M)) { const f = (s) => (s.match(/\{\w\}/g) || []).sort().join(); expect(new Set(v.map(f)).size, k).toBe(1); } });

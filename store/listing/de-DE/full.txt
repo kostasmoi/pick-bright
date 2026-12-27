@@ -11,7 +11,7 @@ DAS KANNST DU TUN
 • Fehlende Produkte mit einem Foto vom Etikett ergänzen
 
 LÄNDER UND SPRACHEN
-Deutschland, Niederlande, Belgien, Griechenland, Polen, Rumänien und Vereinigtes Königreich. 7 Sprachen.
+Deutschland, Niederlande, Belgien, Griechenland, Polen, Rumänien und Vereinigtes Königreich. 11 Sprachen.
 
 EHRLICHE DATEN
 Über 900.000 Lebensmittel und 60.000 Kosmetikprodukte aus den offenen Datenbanken Open Food Facts und Open Beauty Facts. Reichen die Daten nicht, raten wir nicht: Wir sagen dir, dass es keine Punkte gibt.
@@ -20,3 +20,5 @@ OHNE WERBUNG
 Funktioniert ohne Konto. Fotos von Etiketten werden auf deinem Handy gelesen.
 
 Die Punkte sind unsere eigene Einschätzung, keine medizinische Beratung und keine Ernährungsberatung. Lies bei Allergien immer die Packung.
+
+Produktfotos: Mitwirkende von Open Food Facts, Open Beauty Facts (CC BY-SA). Namen und Marken gehören ihren Inhabern, die nicht mit PickBright verbunden sind.

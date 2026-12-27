@@ -8,7 +8,7 @@ describe('first visit', () => {
     expect(await guessCountry(res({ cc: 'NL' }))).toBe('NL'); expect(await guessCountry(res({ cc: null }))).toBe(null); expect(await guessCountry(res({ cc: 'US' }))).toBe(null);
     expect(await guessCountry(async () => { throw new Error('offline'); })).toBe(null);
   });
-  it('language follows the country', () => { expect(langFor('GR', 'en')).toBe('el'); expect(langFor('NL', 'el')).toBe('nl'); expect(langFor('BE', 'fr')).toBe('fr'); expect(langFor('BE', 'el')).toBe('nl'); expect(langFor('UK', 'el')).toBe('en'); });
+  it('language follows the country', () => { expect(langFor('GR', 'en')).toBe('el'); expect(langFor('NL', 'el')).toBe('nl'); expect(langFor('BE', 'fr')).toBe('fr'); expect(langFor('BE', 'el')).toBe('nl'); expect(langFor('UK', 'el')).toBe('en'); expect(langFor('DE', 'tr')).toBe('tr'); expect(langFor('NL', 'ar')).toBe('ar'); });
 });
 describe('scales', () => {
   const zone = (l) => Math.min(l.bar.stops.length, Math.floor((barPos(l.x, l.bar) / 100) * (l.bar.stops.length + 1) + 1e-9));
