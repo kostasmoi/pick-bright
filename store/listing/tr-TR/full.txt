@@ -14,7 +14,7 @@ NELER YAPABİLİRSİN
 Almanya, Hollanda, Belçika, Yunanistan, Polonya, Romanya ve Birleşik Krallık. 11 dil.
 
 DÜRÜST VERİ
-Open Food Facts ve Open Beauty Facts açık veri tabanlarından 900.000'den fazla gıda ve 60.000 kozmetik. Veri yetmezse tahmin etmeyiz: puan olmadığını söyleriz.
+Open Food Facts ve Open Beauty Facts açık veri tabanlarından 880.000'den fazla gıda ve 60.000 kozmetik. Veri yetmezse tahmin etmeyiz: puan olmadığını söyleriz.
 
 REKLAMSIZ
 Hesapsız çalışır. Etiket fotoğrafları telefonunda okunur.

@@ -14,7 +14,7 @@ COUNTRIES AND LANGUAGES
 Greece, the Netherlands, Belgium, Germany, Poland, Romania and the United Kingdom. 11 languages.
 
 HONEST DATA
-Over 900,000 foods and 60,000 cosmetics from the open databases Open Food Facts and Open Beauty Facts. When there is not enough data we do not guess: we tell you there is no score.
+Over 880,000 foods and 60,000 cosmetics from the open databases Open Food Facts and Open Beauty Facts. When there is not enough data we do not guess: we tell you there is no score.
 
 NO ADS
 Works without an account. Label photos are read on your phone.

@@ -14,7 +14,7 @@ KRAJE I JĘZYKI
 Polska, Niemcy, Holandia, Belgia, Grecja, Rumunia i Wielka Brytania. 11 języków.
 
 UCZCIWE DANE
-Ponad 900 000 produktów spożywczych i 60 000 kosmetyków z otwartych baz Open Food Facts i Open Beauty Facts. Gdy danych jest za mało, nie zgadujemy: mówimy, że nie ma oceny.
+Ponad 880 000 produktów spożywczych i 60 000 kosmetyków z otwartych baz Open Food Facts i Open Beauty Facts. Gdy danych jest za mało, nie zgadujemy: mówimy, że nie ma oceny.
 
 BEZ REKLAM
 Działa bez konta. Zdjęcia etykiet są odczytywane w telefonie.
