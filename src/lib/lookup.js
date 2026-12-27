@@ -19,7 +19,7 @@ export const imageUrl = (p, size = 200) => {
   if (!p.img) return null; if (/^(blob|data|https):/.test(p.img)) return p.img;
   const c = p.code.padStart(13, '0'); return `https://images.${p.kind === 'beauty' ? 'openbeautyfacts' : 'openfoodfacts'}.org/images/products/${c.slice(0, 3)}/${c.slice(3, 6)}/${c.slice(6, 9)}/${c.slice(9)}/${p.img}.${size}.jpg`;
 };
-const fromRow = (r, kind) => ({ code: r[0], name: r[1], brand: r[2], qty: r[3], type: r[4], cat: r[5], v: r[6], a: r[7], img: r[8], t: r[9], year: r[10], ...(r[11] ? { photo: true } : {}), kind, source: kind === 'beauty' ? 'obf' : 'off' });
+const fromRow = (r, kind) => ({ code: r[0], name: r[1], brand: r[2], qty: r[3], type: r[4], cat: r[5], v: r[6], a: r[7], img: r[8], t: r[9], year: r[10], ...(r[11] ? { how: r[11] } : {}), kind, source: kind === 'beauty' ? 'obf' : 'off' });
 export function fromApi(p, code, kind) {
   const n = p.nutriments || {}, num = (k) => { const x = parseFloat(n[k + '_100g']); return Number.isFinite(x) ? Math.round(x * 1000) / 1000 : null; };
   let kcal = num('energy-kcal'); if (kcal === null && num('energy-kj') !== null) kcal = Math.round(num('energy-kj') / 4.184);

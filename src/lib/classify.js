@@ -71,7 +71,7 @@ export function classify({ cats = [], name = '', qty = '', v = null }) {
   if ((cat === 'ham' || cat === 'meat') && (VEGGIE.test(n) || /meat (alternatives|analogues)/.test(all))) cat = 'meatalt';
   if (c.some((x) => /energy drinks/.test(x))) cat = 'energydrinks';
   const mix = /\b(powders?|pulver|poeder|poudre|instant|syrups?|sirup|siroop|sirop|capsules?|ground coffees?|coffees?|tea bags|teas|coffee beans|dehydrated beverages|cocoa and its products|chocolate powders|mix voor)\b/.test(all + ' ' + n) && !/iced (teas?|coffees?)|ice tea|eistee|coffee drinks|milk based|ready to drink/.test(all + ' ' + n);
-  const bev = /beverages|drinks|juices|waters|\bsodas\b/.test(all.replace(/plant based foods and beverages|beverages preparations|beverages and /g, ''));
+  const bev = /beverages|drinks|juices|waters|\bsodas\b/.test(all.replace(/[a-z ]*foods and beverages|beverages preparations|beverages and /g, ''));
   const named = (DRINK_NAME.test(n) || greekSafe(/^(χυμοσ|πορτοκαλαδα|λεμοναδα|αναψυκτικο)$/, n)) && !IN_JUICE.test(n);
   const liquid = /\d\s*(ml|cl|dl|l|lt|ltr|liter|litre|λ)\b/i.test(fold(qty));
   if ((DRINKS.has(cat) || bev || (!cat && DRINK_NAME.test(n))) && mix && cat !== 'water' && cat !== 'yogurt') return { type: 'p', cat: null };

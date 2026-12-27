@@ -13,7 +13,7 @@ const clip = (s, n) => (s.length > n ? s.slice(0, n) : s), dir = (d) => fs.mkdir
 fs.rmSync(OUT, { recursive: true, force: true });
 // What the photos of the pack say (scripts/photo): fills gaps only, never replaces a full table or a typed list.
 const table = async (f) => { const m = new Map(); if (fs.existsSync(f)) for await (const l of lines(f)) { const [k, ...r] = l.split('\t'); if (k) m.set(codeKey(k), r); } return m; };
-const photoFood = await table('data-src/photo-food.tsv.xz'), photoInci = await table('data-src/photo-inci.tsv.xz'), full = (v) => v.every((x, i) => i === 4 || x !== null), fromPhoto = { food: 0, beauty: 0 }, listedAsFood = new Map(); // ingredient lists of cosmetics that volunteers typed on the food side
+const photoFood = await table('data-src/photo-food.tsv.xz'), photoInci = await table('data-src/photo-inci.tsv.xz'), sameFood = await table('data-src/same-food.tsv.xz'), HOW = { p: 1, w: 2, y: 3 }, full = (v) => v.every((x, i) => i === 4 || x !== null), fromPhoto = { food: 0, beauty: 0, twin: 0, typical: 0 }, listedAsFood = new Map(); // ingredient lists of cosmetics that volunteers typed on the food side
 // Codes of the cosmetics: many are filed as food too, and the app opens those as the cosmetic (see pick() in lookup.js).
 const cosmeticCodes = new Set(); for await (const l of lines(beauty)) { const k = codeKey(JSON.parse(l).code); if (k) cosmeticCodes.add(k); }
 const seen = new Set(), shards = new Map(), idx = {}, brandN = {}, lists = {}, stats = { read: 0, kept: 0, scored: 0, why: {}, type: {}, noCat: 0, byCountry: {}, bands: {} };
@@ -26,14 +26,14 @@ for await (const l of lines(food)) {
   const code = g('code'), named = realName(g('product_name')) || !realName(g('brands')) ? g('product_name') : '', name = clip(named || g('brands').split(',')[0], 90); if (!name || !validBarcode(code.padStart(13, '0'))) continue;
   let v = ['energy-kcal_100g', 'fat_100g', 'saturated-fat_100g', 'sugars_100g', 'fiber_100g', 'proteins_100g', 'salt_100g'].map(n);
   for (let i = 0; i < 7; i++) if (Number.isNaN(v[i])) v[i] = null; // products without a full table stay in, without a score
-  const ph = full(v) ? null : photoFood.get(codeKey(code)), shot = ph && ph[7] === 'p' ? 1 : 0; if (ph) { v = ph.slice(0, 7).map((x) => (x === '' ? null : +x)); }
+  const ph = full(v) ? null : photoFood.get(codeKey(code)) || sameFood.get(codeKey(code)), typed = v, how = (ph && HOW[ph[7]]) || 0; if (ph) { v = ph.slice(0, 7).map((x, i) => (how > 1 && typed[i] !== null ? typed[i] : x === '' ? null : +x)); }
   const { type, cat } = classify({ cats: g('categories_en').split(','), name, qty: g('quantity'), v });
   const tags = g('additives_tags').split(',').filter(Boolean).map((x) => x.replace('en:', '')).filter((x, i, a) => !a.some((y) => y !== x && y.startsWith(x) && /^[ivx]+$/.test(y.slice(x.length))));
   const t = clip(realText(g('ingredients_text')), 1500), ads = addMissing(tags, g('ingredients_text'), additives), img = g('image_small_url').match(/\/(front_\w+\.\d+)\.\d+\.jpg/)?.[1] || '';
   const brand = named ? clip(g('brands').split(',')[0], 40) : '', key = codeKey(code);
   if (seen.has(key)) continue; seen.add(key); if (t && cosmeticCodes.has(key)) listedAsFood.set(key, t);
-  push(shards, shardOf(key), [key, name, brand, clip(g('quantity'), 20), type, cat, v.some((x) => x !== null) ? v : null, ads, img, t, +(g('last_modified_datetime').slice(0, 4)) || 0, ...(shot ? [1] : [])]);
-  if (ph) fromPhoto.food++; stats.kept++; const s = scoreFood({ v, a: ads, t, type, cat, name }, additives);
+  push(shards, shardOf(key), [key, name, brand, clip(g('quantity'), 20), type, cat, v.some((x) => x !== null) ? v : null, ads, img, t, +(g('last_modified_datetime').slice(0, 4)) || 0, ...(how ? [how] : [])]);
+  if (ph) fromPhoto[how === 3 ? 'typical' : how === 2 ? 'twin' : 'food']++; stats.kept++; const s = scoreFood({ v, a: ads, t, type, cat, name }, additives);
   stats.type[type || 'food'] = (stats.type[type || 'food'] || 0) + 1; if (!cat && !type) stats.noCat++;
   if (s.score === null) stats.why[s.why] = (stats.why[s.why] || 0) + 1; else { stats.scored++; stats.bands[s.band] = (stats.bands[s.band] || 0) + 1; }
   if (cosmeticCodes.has(key) && v.filter((x) => x !== null).length < 4) continue;

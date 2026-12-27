@@ -67,6 +67,8 @@ betterNote|{c} verilerinde kayıtlı. Senin marketinde olup olmadığını bilem
 save|Kaydet|Зберегти|حفظ|收藏
 saved|Kaydedildi|Збережено|محفوظ|已收藏
 fix|Bilgileri düzelt|Виправити дані|تصحيح البيانات|更正信息
+fromTwin|Bu değerler aynı ürünün başka bir ambalajından alındı. Seninkini kontrol et.|Ці значення взято з такого самого продукту в іншій упаковці. Перевір свою.|هذه القيم من المنتج نفسه في عبوة أخرى. تحقق من عبوتك.|这些数值来自同一产品的另一种包装，请核对你的包装。
+fromKind|Bu gıda için tipik değerler, senin ambalajından alınmadı.|Типові значення для цього продукту, не з твоєї упаковки.|قيم نموذجية لهذا الطعام، وليست من عبوتك.|这是该食品的典型数值，并非来自你的包装。
 readFromPhoto|Bu bilgiler ambalajın fotoğrafından otomatik olarak okundu. Elindeki ambalajla karşılaştır.|Ці дані автоматично зчитано з фото упаковки. Порівняй їх зі своєю.|قُرئت هذه البيانات تلقائيًا من صورة للعبوة. قارنها بعبوتك.|这些信息由系统从包装照片中自动读取，请与你手中的包装核对。
 dataFrom|Veri kaynağı: {s}, son değişiklik {y}.|Дані: {s}, остання зміна {y}.|البيانات من {s}، آخر تعديل {y}.|数据来自 {s}，最后更新于 {y}。
 yours|Bunu sen ekledin. Yalnızca bu telefonda kalır.|Це додано тобою. Зберігається лише на цьому телефоні.|أضفت هذا بنفسك. يبقى على هذا الهاتف فقط.|这是你添加的，只保存在这部手机上。
