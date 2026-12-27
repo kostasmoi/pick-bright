@@ -3,3 +3,6 @@ import { render } from 'preact'; import { App } from './ui/app.jsx';
 render(<App />, document.getElementById('app'));
 if (import.meta.env.PROD && 'serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(() => {});
 navigator.storage?.persist?.().catch(() => {});
+// Free hosting adds its own badge at the bottom right. Keep it visible and lift our controls above it.
+const lift = () => { const b = document.getElementById('nl-badge-frame'); document.documentElement.style.setProperty('--badge', b && getComputedStyle(b).display !== 'none' ? '62px' : '0px'); };
+const seen = new MutationObserver(lift); seen.observe(document.documentElement, { childList: true }); seen.observe(document.body, { childList: true }); lift();

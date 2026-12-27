@@ -52,7 +52,9 @@ export function classify({ cats = [], name = '', qty = '', v = null }) {
 }
 const B = [
   ['toothpaste', /toothpaste|dentifrice|tandpasta|zahn(pasta|creme)|mouthwash|oral/], ['sun', /sun ?(screen|cream|care|protect)|solaire|sonnen|zonne|αντηλιακ/], ['shampoo', /shampoo|shampooing|σαμπουαν|conditioner|hair/], ['deodorant', /deodorant|deo\b|αποσμητικ/],
-  ['shower', /shower|douche|dusch|soap|savon|zeep|seife|σαπουν|αφρολουτρ|body wash/], ['makeup', /make ?up|mascara|lipstick|foundation|nail|concealer/], ['face', /face|facial|visage|serum|gesicht|gezicht|προσωπ/], ['body', /body|lotion|hand|cream|creme|corps|κρεμα/],
+  ['shower', /shower|douche|dusch|αφρολουτρ|body wash/], ['soap', /soap|savon|zeep|seife|σαπουν/],
+  ['mascara', /mascara|μασκαρα/], ['lipstick', /lipstick|lip ?gloss|rouges? a levres|lippenstift|κραγιον/], ['nails', /\bnails?\b|nagel|vernis a ongles|βερνικι νυχιων/], ['makeup', /make ?up|foundation|concealer|eye ?liner|μεικ/],
+  ['perfume', /eau de (toilette|parfum|cologne)|\bperfumes\b|κολονια/], ['hands', /\bhands?\b|hand(creme|balsam|lotion)|\bmains\b|χεριων/], ['face', /face|facial|visage|serum|gesicht|gezicht|προσωπ/], ['body', /body|lotion|cream|creme|corps|κρεμα/],
 ];
 export const BCATS = B.map((x) => x[0]);
 export const classifyBeauty = (cats, name) => { const s = fold(cats.join(' ').replace(/[-:]/g, ' ') + ' ' + name); return B.find(([, re]) => re.test(s))?.[0] || null; };

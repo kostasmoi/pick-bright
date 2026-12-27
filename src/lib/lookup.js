@@ -57,6 +57,7 @@ export async function search(q, cc, kind = 'food') {
   const seen = new Set(); return rank(list.filter((e) => !seen.has(e[0]) && seen.add(e[0])).map(row('food')), q).slice(0, 60);
 }
 export const category = async (cc, cat) => ((await data(`c/${cc}/${cat}.json`)) || []).map(row('food'));
+export const beautyShelf = async (cc, cat) => ((await data(`b/${cc}.json`)) || []).map(row('beauty')).filter((x) => x.cat === cat).sort((a, b) => (b.score ?? -1) - (a.score ?? -1)).slice(0, 80);
 export async function better(p, cc, s) {
   if (p.kind !== 'food' || !p.cat || s === null) return [];
   const mine = new Set(tokens(p.name)); const like = (x) => tokens(x.name).filter((t) => t.length > 3 && mine.has(t)).length;

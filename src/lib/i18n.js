@@ -142,6 +142,20 @@ c_noodles|Νουντλς|Noodles|Noedels|Nouilles|Nudelgerichte|Makaron azjatyck
 c_pasta|Ζυμαρικά|Pasta|Pasta|Pâtes|Pasta|Makarony|Paste
 c_desserts|Επιδόρπια|Desserts|Toetjes|Desserts|Desserts|Desery|Deserturi
 c_icecream|Παγωτά|Ice cream|IJs|Glaces|Eis|Lody|Înghețată
+b_shampoo|Μαλλιά|Hair|Haar|Cheveux|Haare|Włosy|Păr
+b_shower|Αφρόλουτρα|Shower gels|Douchegels|Gels douche|Duschgels|Żele pod prysznic|Geluri de duș
+b_soap|Σαπούνια|Soaps|Zepen|Savons|Seifen|Mydła|Săpunuri
+b_face|Πρόσωπο|Face|Gezicht|Visage|Gesicht|Twarz|Față
+b_body|Σώμα και κρέμες|Body and creams|Lichaam en crèmes|Corps et crèmes|Körper und Cremes|Ciało i kremy|Corp și creme
+b_sun|Αντηλιακά|Sun care|Zonnebrand|Solaires|Sonnenschutz|Ochrona przeciwsłoneczna|Protecție solară
+b_deodorant|Αποσμητικά|Deodorants|Deodorants|Déodorants|Deos|Dezodoranty|Deodorante
+b_toothpaste|Δόντια και στόμα|Teeth and mouth|Tanden en mond|Dents et bouche|Zähne und Mund|Zęby i jama ustna|Dinți și gură
+b_lipstick|Κραγιόν|Lipsticks|Lippenstift|Rouges à lèvres|Lippenstifte|Szminki|Rujuri
+b_mascara|Μάσκαρα|Mascara|Mascara|Mascaras|Mascara|Tusze do rzęs|Rimeluri
+b_nails|Νύχια|Nails|Nagels|Ongles|Nägel|Paznokcie|Unghii
+b_perfume|Αρώματα|Perfumes|Parfums|Parfums|Parfüms|Perfumy|Parfumuri
+b_hands|Χέρια|Hands|Handen|Mains|Hände|Dłonie|Mâini
+b_makeup|Μακιγιάζ|Make-up|Make-up|Maquillage|Make-up|Makijaż|Machiaj
 c_yogurt|Γιαούρτια|Yogurt|Yoghurt|Yaourts|Joghurt|Jogurty|Iaurturi
 c_cheese|Τυριά|Cheese|Kaas|Fromages|Käse|Sery|Brânzeturi
 c_milk|Γάλα|Milk|Melk|Laits|Milch|Mleko|Lapte

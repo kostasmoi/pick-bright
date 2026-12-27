@@ -65,7 +65,8 @@ for await (const l of lines(beauty)) {
   push(bs, (Number(key) % 256).toString(16), [key, name, brand, clip(String(p.quantity || ''), 20), 'c', cat, null, [], img, t, p.last_modified_t ? new Date(p.last_modified_t * 1000).getUTCFullYear() : 0]);
   for (const tag of p.countries_tags || []) if (TAG[tag]) bi[TAG[tag]].push([key, name, brand, s.score, cat, img]);
 }
+const bcats = (a) => { const o = {}; for (const x of a) if (x[4]) o[x[4]] = (o[x[4]] || 0) + 1; return Object.fromEntries(Object.entries(o).filter(([, n]) => n >= 3)); };
 dir(`${OUT}/b`); for (const [k, a] of bs) fs.writeFileSync(`${OUT}/b/${k}.json`, JSON.stringify(a)); for (const [c, a] of Object.entries(bi)) fs.writeFileSync(`${OUT}/b/${c}.json`, JSON.stringify(a));
-fs.writeFileSync(`${OUT}/meta.json`, JSON.stringify({ date, foods: stats.kept, foodsScored: stats.scored, beauty: b.kept, countries: Object.fromEntries(Object.values(CC).map((c) => [c, { food: stats.byCountry[c], beauty: bi[c].length, cats: lists[c] }])) }));
+fs.writeFileSync(`${OUT}/meta.json`, JSON.stringify({ date, foods: stats.kept, foodsScored: stats.scored, beauty: b.kept, countries: Object.fromEntries(Object.values(CC).map((c) => [c, { food: stats.byCountry[c], beauty: bi[c].length, cats: lists[c], bcats: bcats(bi[c]) }])) }));
 console.log(JSON.stringify({ stats, b, files, bigKB: big >> 10 }, null, 1));
 if (stats.kept < 400000 || b.kept < 20000) throw new Error('Data looks incomplete, not publishing');
