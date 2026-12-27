@@ -8,7 +8,6 @@ DE|Almanya|Німеччина|ألمانيا|德国
 PL|Polonya|Польща|بولندا|波兰
 RO|Romanya|Румунія|رومانيا|罗马尼亚
 UK|Birleşik Krallık|Велика Британія|المملكة المتحدة|英国
-trial|deneme|пробна версія|تجريبي|试用
 pickCountry|Nerede alışveriş yapıyorsun?|Де ти робиш покупки?|أين تتسوق؟|你在哪个国家购物？
 pickLang|Dil|Мова|اللغة|语言
 start|Başla|Почати|ابدأ|开始

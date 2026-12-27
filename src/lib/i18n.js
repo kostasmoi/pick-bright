@@ -1,7 +1,7 @@
 import { MORE } from './i18n-more.js';
 export const LANGS = { el: 'Ελληνικά', en: 'English', nl: 'Nederlands', fr: 'Français', de: 'Deutsch', pl: 'Polski', ro: 'Română', tr: 'Türkçe', uk: 'Українська', ar: 'العربية', zh: '中文' };
 const O = Object.keys(LANGS);
-export const COUNTRIES = [['GR', ['el', 'en'], 0], ['NL', ['nl', 'en'], 0], ['BE', ['nl', 'fr', 'de', 'en'], 1], ['DE', ['de', 'en'], 1], ['PL', ['pl', 'en'], 1], ['RO', ['ro', 'en'], 1], ['UK', ['en'], 1]];
+export const COUNTRIES = [['GR', ['el', 'en']], ['NL', ['nl', 'en']], ['BE', ['nl', 'fr', 'de', 'en']], ['DE', ['de', 'en']], ['PL', ['pl', 'en']], ['RO', ['ro', 'en']], ['UK', ['en']]];
 // Order of every row here: el | en | nl | fr | de | pl | ro. The rest (tr | uk | ar | zh) are in i18n-more.js
 const T = `
 GR|Ελλάδα|Greece|Griekenland|Grèce|Griechenland|Grecja|Grecia
@@ -11,7 +11,6 @@ DE|Γερμανία|Germany|Duitsland|Allemagne|Deutschland|Niemcy|Germania
 PL|Πολωνία|Poland|Polen|Pologne|Polen|Polska|Polonia
 RO|Ρουμανία|Romania|Roemenië|Roumanie|Rumänien|Rumunia|România
 UK|Ηνωμένο Βασίλειο|United Kingdom|Verenigd Koninkrijk|Royaume-Uni|Vereinigtes Königreich|Wielka Brytania|Regatul Unit
-trial|δοκιμαστικά|trial|proefversie|version test|Testphase|wersja próbna|versiune de test
 pickCountry|Σε ποια χώρα ψωνίζεις;|Where do you shop?|Waar doe je boodschappen?|Où fais-tu tes courses ?|Wo kaufst du ein?|Gdzie robisz zakupy?|Unde faci cumpărăturile?
 pickLang|Γλώσσα|Language|Taal|Langue|Sprache|Język|Limba
 start|Ξεκίνα|Start|Begin|Commencer|Starten|Zacznij|Începe
