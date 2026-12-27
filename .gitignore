@@ -4,3 +4,5 @@ public/data
 public/ocr
 public/wasm
 .netlify
+etiketa-*.png
+etiketa-*.zip
