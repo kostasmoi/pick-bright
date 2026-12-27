@@ -18,7 +18,12 @@ for l in gzip.open(beauty,'rt',encoding='utf-8'):
     d=json.loads(l);o={k:v for k,v in d.items() if keep.match(k)}
     im=d.get('images')
     if isinstance(im,dict):
-        k=next((k for k in im if k.startswith('front_')),None)
-        if k:o['images']={k:{'rev':(im[k] or {}).get('rev')}}
+        # Two layouts in the dump: {front_fr: {rev}} and the newer {selected: {front: {fr: {rev}}}}
+        fr={k:v for k,v in im.items() if k.startswith('front_')}
+        fr.update({'front_'+k:v for k,v in ((im.get('selected') or {}).get('front') or {}).items()})
+        fr={k:v['rev'] for k,v in fr.items() if v and v.get('rev')}
+        if fr:
+            k='front_'+str(d.get('lang') or d.get('lc'));k=k if k in fr else next(iter(fr))
+            o['images']={k:{'rev':fr[k]}}
     q.stdin.write((json.dumps(o,ensure_ascii=False,separators=(',',':'))+'\n').encode('utf-8','surrogatepass'))
 q.stdin.close();assert q.wait()==0

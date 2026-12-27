@@ -11,7 +11,8 @@ function csv(file) {
     else if (c === '\n') { row.push(f.replace(/\r$/, '')); rows.push(row); row = []; f = ''; } else f += c;
   }
   if (f || row.length) { row.push(f); rows.push(row); }
-  return rows.filter((r) => /^\d+[a-z]*$/i.test((r[0] || '').trim()));
+  for (const r of rows) r[0] = (r[0] || '').replace(/\s+/g, ''); // some references are printed "12 a"
+  return rows.filter((r) => /^\d+[a-z]*$/i.test(r[0]));
 }
 const names = (s) => String(s || '').split(/\n|;|,(?!\d)|\s\/\s/).map(clean).filter((x) => x.length > 2 && !/^(AND|ITS|SALTS?|-|N\/A)$/.test(x));
 const one = (s) => String(s || '').replace(/\s+/g, ' ').trim().slice(0, 260);
@@ -23,6 +24,12 @@ for (const r of csv('fo_III.csv')) {
   const allergen = /2023\/1545/.test(r[9]) || r[0] === '70' || /presence of the substances? (must|shall) be indicated/i.test(r[7]);
   for (const n of names(r[2] + '\n' + r[13])) if (!/^CI \d/.test(n) || !R[n]) put(n, [allergen ? 'a' : 'r', 'III/' + r[0], one(r[6]), one(r[5])]);
 }
+// Annex VI, allowed UV filters. Names only: the table itself could not be downloaded, so no limit or entry number is shown.
+const UV = ['OCTOCRYLENE', 'BUTYL METHOXYDIBENZOYLMETHANE', 'ETHYLHEXYL METHOXYCINNAMATE', 'ISOAMYL P-METHOXYCINNAMATE', 'HOMOSALATE', 'ETHYLHEXYL SALICYLATE', 'BENZOPHENONE-3', 'BENZOPHENONE-4', 'BENZOPHENONE-5',
+  'PHENYLBENZIMIDAZOLE SULFONIC ACID', 'TEREPHTHALYLIDENE DICAMPHOR SULFONIC ACID', 'ETHYLHEXYL TRIAZONE', 'DROMETRIZOLE TRISILOXANE', 'DIETHYLHEXYL BUTAMIDO TRIAZONE', 'BIS-ETHYLHEXYLOXYPHENOL METHOXYPHENYL TRIAZINE',
+  'METHYLENE BIS-BENZOTRIAZOLYL TETRAMETHYLBUTYLPHENOL', 'DIETHYLAMINO HYDROXYBENZOYL HEXYL BENZOATE', 'DISODIUM PHENYL DIBENZIMIDAZOLE TETRASULFONATE', 'POLYSILICONE-15', 'ETHYLHEXYL DIMETHYL PABA', 'PEG-25 PABA', 'TRIS-BIPHENYL TRIAZINE', 'PHENYLENE BIS-DIPHENYLTRIAZINE', 'METHOXYPROPYLAMINO CYCLOHEXENYLIDENE ETHOXYETHYLCYANOACETATE'];
+for (const n of UV) put(n, ['k', 'VI', '']);
+put('CI 77891', ['c', 'IV/143', '']);
 // Annex II is matched ONLY through this reviewed list. Automatic matching wrongly flagged
 // ethanol, phosphoric acid, nicotinamide and others, which would be a false accusation.
 const BANNED = {
