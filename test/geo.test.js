@@ -17,3 +17,4 @@ describe('scales', () => {
   });
   it('stays inside the scale', () => { const b = { stops: [5, 20], max: 30 }; expect(barPos(0, b)).toBe(0); expect(barPos(999, b)).toBe(100); });
 });
+it('picking another country in the profile brings its language', async () => { const fs = await import('node:fs'); expect(fs.readFileSync('src/ui/profile.jsx', 'utf8')).toContain('set({ cc: c, lang: langFor(c, lang)'); expect(langFor('DE', 'el')).toBe('de'); expect(langFor('GR', 'de')).toBe('el'); expect(langFor('BE', 'fr')).toBe('fr'); expect(langFor('DE', 'uk')).toBe('uk'); });
