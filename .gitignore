@@ -1,0 +1,12 @@
+node_modules
+dist
+public/data
+public/ocr
+public/wasm
+.netlify
+etiketa-*.png
+etiketa-*.zip
+data-src
+pickbright-*.png
+public/cut
+pickbright-*.zip

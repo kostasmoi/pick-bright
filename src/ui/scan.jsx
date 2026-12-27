@@ -1,0 +1,11 @@
+import { useEffect, useRef, useState } from 'preact/hooks'; import { startCamera, decodeImage } from '../lib/scanner.js'; import { validBarcode, codeKey } from '../lib/text.js'; import { markScanned } from './product.jsx'; import { useApp, Icon, go } from './parts.jsx';
+export function Scan() {
+  const { t } = useApp(); const v = useRef(), [err, setErr] = useState(''), [num, setNum] = useState(''), [msg, setMsg] = useState(''), [cam, setCam] = useState(null), [on, setOn] = useState(false);
+  const done = (c) => { navigator.vibrate?.(40); const k = codeKey(c); markScanned(k); go('p/' + k); };
+  useEffect(() => { let c, dead = false; const begin = () => startCamera(v.current, done).then((x) => { if (dead) x.stop(); else { c = x; setCam(x); } }, (e) => { if (!dead) setErr(e.name === 'NotAllowedError' || e.name === 'SecurityError' ? 'camDenied' : 'camNone'); });
+    begin(); const vis = () => { if (document.hidden) { c?.stop(); c = null; } else if (!c && !dead) begin(); }; document.addEventListener('visibilitychange', vis); return () => { dead = true; c?.stop(); document.removeEventListener('visibilitychange', vis); }; }, []);
+  const submit = (e) => { e.preventDefault(); validBarcode(num) ? done(num) : setMsg('badCode'); };
+  const photo = async (e) => { const f = e.target.files[0]; e.target.value = ''; if (!f) return; setMsg(''); try { const c = await decodeImage(await createImageBitmap(f)); c ? done(c) : setMsg('noCodePhoto'); } catch { setMsg('noCodePhoto'); } };
+  return <div class="scan"><h1 class="sr">{t('scan')}</h1><div class={'view' + (err ? ' off' : '')}><video ref={v} playsInline muted />{err ? <p>{t(err)}</p> : <><div class="frame"><i /></div><p>{t('scanHint')}</p></>}{cam?.torch && <button class="torch" aria-pressed={on} onClick={() => { cam.torch(!on).then(() => setOn(!on), () => {}); }}>{t('light')}</button>}</div>
+    <form onSubmit={submit}><label for="num">{t('typeCode')}</label><div class="inline"><input id="num" inputMode="numeric" autoComplete="off" value={num} onInput={(e) => { setNum(e.target.value); setMsg(''); }} placeholder="5201234567890" /><button class="btn main">{t('find')}</button></div>{msg && <p class="err" role="alert">{t(msg)}</p>}<label class="btn file"><Icon n="camera" />{t('fromPhoto')}<input type="file" accept="image/*" onChange={photo} /></label></form></div>;
+}
