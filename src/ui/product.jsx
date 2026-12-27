@@ -1,3 +1,4 @@
+import artLabel from '../art/label.webp';
 import { useEffect, useState } from 'preact/hooks'; import { lookup, score, better, additives, Offline } from '../lib/lookup.js'; import { addScan, isFav, toggleFav } from '../lib/store.js'; import { useApp, useLoad, Head, Pic, Bars, List, Wait, Fail, Icon, go } from './parts.jsx';
 let scanned = null; export const markScanned = (c) => { scanned = c; };
 const f = (x, lang) => new Intl.NumberFormat(lang, { maximumFractionDigits: 2 }).format(x);
@@ -18,7 +19,7 @@ export function Product({ code }) {
   const [fav, setFav] = useState(false), [alt, setAlt] = useState([]); const { p, s } = q.value || {};
   useEffect(() => { setAlt([]); if (!p) return; let on = true; isFav(p.code).then((x) => on && setFav(x)); better(p, cc, s.score).then((x) => on && setAlt(x), () => {}); return () => { on = false; }; }, [p]);
   if (q.loading) return <><Head title="" back /><Wait text={t('looking')} /></>; if (q.error) { if (!(q.error instanceof Offline)) console.error(q.error); return <><Head title="" back /><Fail retry={q.retry} /></>; }
-  if (!p) return <><Head title={t('notFound')} back /><div class="note"><p>{t('notFoundText')}</p><div class="code big"><Bars code={code} /><span>{code}</span></div><a class="btn main" href={'#/add/' + code}>{t('add')}</a></div></>;
+  if (!p) return <><Head title={t('notFound')} back /><div class="note"><img class="art" src={artLabel} alt="" width="242" height="210" /><p>{t('notFoundText')}</p><div class="code big"><Bars code={code} /><span>{code}</span></div><a class="btn main" href={'#/add/' + code}>{t('add')}</a></div></>;
   const item = { code: p.code, name: p.name, brand: p.brand, img: p.img, kind: p.kind, score: s.score };
   return <><Head title="" back><button class={'save' + (fav ? ' on' : '')} aria-pressed={fav} onClick={async () => setFav(await toggleFav(item))}><Icon n="star" fill={fav} />{t(fav ? 'saved' : 'save')}</button></Head><Tag p={p} s={s} />
     {s.score !== null && <Lines p={p} s={s} />}{s.score === null && ['missing', 'unreadable', 'implausible'].includes(s.why) && <p class="pad"><a class="btn main" href={'#/add/' + p.code}>{t('add')}</a></p>}<Inci s={s} /><Adds s={s} />
