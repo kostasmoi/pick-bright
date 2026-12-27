@@ -1,7 +1,7 @@
-const EXTRA = { ł: 'l', ß: 'ss', œ: 'oe', æ: 'ae', ø: 'o', đ: 'd', ς: 'σ', ı: 'i' };
+const EXTRA = { ł: 'l', ß: 'ss', œ: 'oe', æ: 'ae', ø: 'o', đ: 'd', ς: 'σ', ı: 'i', 'µ': 'μ' };
 export const fold = (s) =>
   String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
-    .replace(/[łßœæøđςı]/g, (c) => EXTRA[c]);
+    .replace(/[łßœæøđςıµ]/g, (c) => EXTRA[c]);
 export const tokens = (s) => [...new Set(fold(s).split(/[^\p{L}\p{N}]+/u).filter((t) => t.length > 1))];
 export const prefix = (t) => t.slice(0, 3);
 export function hash(s) {

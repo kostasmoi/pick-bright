@@ -2,7 +2,7 @@ import { fold } from './text.js';
 // Words printed on EU nutrition tables, folded (no accents, final sigma as sigma).
 const ROWS = [
   ['satfat', /κορεσμεν|verzadigd|satures|gesattigte|saturates|saturated|nasycone|saturati/], ['sugars', /σακχαρα|ζαχαρα|suikers|sucres|zucker|sugars|cukry|zaharuri/],
-  ['fibre', /εδωδιμεσ ινεσ|φυτικεσ ινεσ|ινεσ|vezel|fibres|ballaststoffe|fibre|fiber|blonnik|fibre/], ['protein', /πρωτεϊν|πρωτειν|eiwit|proteines|eiweiss|eiweis|protein|bialko|proteine/],
+  ['fibre', /(^|[^α-ω])ινεσ|vezel|fibres|ballaststoffe|fibre|fiber|blonnik|fibre/], ['protein', /πρωτεϊν|πρωτειν|eiwit|proteines|eiweiss|eiweis|protein|bialko|proteine/],
   ['salt', /αλατι|zout|\bsel\b|salz|\bsalt\b|\bsol\b|\bsare\b/], ['fat', /λιπαρα|vetten|\bvet\b|matieres grasses|graisses|lipides|\bfett\b|\bfat\b|tluszcz|grasimi/],
 ];
 const n = (s) => parseFloat(s.replace(',', '.'));

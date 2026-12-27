@@ -54,17 +54,18 @@ export function scoreFood({ v, a, t, type = '', cat = null }, additiveRules) {
   if (implausible(v, type)) return { score: null, why: 'implausible' };
   const drink = type === 'd' || type === 'w';
   // Milk is judged like other dairy food, except for sugar added on top of its own.
-  const c = drink ? (cat === 'milk' ? { ...FOOD, sugars: DRINK.sugars } : DRINK) : FOOD, l = drink ? LIMITS.drink : LIMITS.food;
+  const c = drink ? (cat === 'milk' ? { ...FOOD, sugars: DRINK.sugars } : DRINK) : FOOD;
   const [kcal, fat, sat, sug, fib, prot, salt] = v;
   const pureFat = !drink && fat >= 60 && ['oil', 'butter', 'ketchup'].includes(cat);
-  const lvl = (x, k) => (x <= l[k][0] ? 'low' : x <= l[k][1] ? 'mid' : 'high');
   const lines = [
     // Milk carries about 5 g of its own sugar (lactose), which is not counted.
-    { k: 'sugars', x: sug, pts: -c.sugars(cat === 'milk' && drink ? Math.max(0, sug - 5) : sug), lvl: lvl(sug, 'sugars') },
-    { k: 'satfat', x: sat, pts: -(pureFat ? fatQuality((100 * sat) / fat) : c.satfat(sat)), lvl: lvl(sat, 'satfat') },
-    { k: 'salt', x: salt, pts: -c.salt(salt), lvl: lvl(salt, 'salt') },
+    { k: 'sugars', x: sug, pts: -c.sugars(cat === 'milk' && drink ? Math.max(0, sug - 5) : sug) },
+    { k: 'satfat', x: sat, pts: -(pureFat ? fatQuality((100 * sat) / fat) : c.satfat(sat)) },
+    { k: 'salt', x: salt, pts: -c.salt(salt) },
     { k: 'energy', x: kcal, pts: pureFat ? -8 : -c.energy(kcal) },
   ];
+  // The word follows the points, so the two never contradict each other.
+  for (const x of lines.slice(0, 3)) x.lvl = x.pts <= -20 ? 'high' : x.pts <= -6 ? 'mid' : 'low';
   if (num(fib)) lines.push({ k: 'fibre', x: fib, pts: drink ? 0 : fibre(fib) });
   lines.push({ k: 'protein', x: prot, pts: drink ? 0 : protein(prot) });
   const additives = (a || []).map((e) => ({ e, ...(additiveRules[e] || {}) }));

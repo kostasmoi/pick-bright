@@ -5,3 +5,5 @@ it('leaves unknown values empty', () => expect(parseNutrition('blur blur')).toEq
 it('finds ingredients and E-numbers in Latin or Greek letters', () => { expect(cutIngredients('Μπισκότα\nΣυστατικά: αλεύρι, ζάχαρη,\nαλάτι. Διατροφική δήλωση ανά')).toBe('αλεύρι, ζάχαρη, αλάτι.'); expect(findAdditives('χρωστική Ε150d, E 250, Ε-471')).toEqual(['e150d', 'e250', 'e471']); });
 it('online product without nutrition stays unscored, not zero', () => expect(fromApi({ product_name: 'x', nutriments: {} }, '1', 'food').v).toEqual([null, null, null, null, null, null, null]));
 it('search ignores accents and needs every word', () => { const l = [{ name: 'Γιαούρτι στραγγιστό', brand: 'ΦΑΓΕ', score: 1 }, { name: 'Γιαούρτι', brand: 'Δέλτα', score: 1 }]; expect(rank(l, 'γιαουρτι φαγε')).toHaveLength(1); });
+it('proteins are not mistaken for fibre', () => expect(parseNutrition('Πρωτεΐνες 7,3 g')).toMatchObject({ fibre: null, protein: 7.3 }));
+it('copes with the micro sign that OCR prints for μ', () => expect(parseNutrition('εκ των οποίων κορεσ\u00b5ένα 5,1 0').satfat).toBe(5.1));

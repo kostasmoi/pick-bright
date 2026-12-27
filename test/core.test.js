@@ -52,6 +52,7 @@ describe('classification and special cases', () => {
     const milk = food([64, 3.5, 2.3, 4.8, null, 3.3, 0.1], { type: 'd', cat: 'milk' }).score, choc = food([75, 1.5, 1, 11, null, 3.3, 0.1], { type: 'd', cat: 'milk' }).score; expect(milk).toBeGreaterThanOrEqual(80); expect(choc).toBeLessThan(65);
     expect(food([44, 0, 0, 10.9, null, 0, 0], { type: 'd', a: ['e150d'] }).band).toBe('poor');
   });
+  it('level words agree with the points', () => { const l = food([44, 0, 0, 10.9, null, 0, 0], { type: 'd' }).lines[0]; expect(l.lvl).toBe('high'); });
   it('no ingredient list: never the top band', () => expect(food([60, 1, 0.5, 3, null, 5, 0.1], { t: '' }).score).toBeLessThanOrEqual(79));
 });
 describe('cosmetics', () => {
@@ -61,6 +62,7 @@ describe('cosmetics', () => {
       expect(matchInci(n, cos.rules, known).status, n).not.toBe('p');
   });
   it('flags lilial, HICC and TPO', () => { for (const n of ['BUTYLPHENYL METHYLPROPIONAL', 'HYDROXYISOHEXYL 3-CYCLOHEXENE CARBOXALDEHYDE', 'TRIMETHYLBENZOYL DIPHENYLPHOSPHINE OXIDE']) expect(matchInci(n, cos.rules, known).status).toBe('p'); });
+  it('catches a one-letter typo in a banned name, not a different ingredient', () => { const m = (n) => matchInci(n, cos.rules, known).status; expect(m('BUTYPHENYL METHYLPROPIONAL')).toBe('p'); for (const n of ['CYCLOPENTASILOXANE', 'CYCLOHEXASILOXANE', 'PROPYLPARABEN', 'BUTYLPARABEN', 'BENZOPHENONE-3', 'TIETHANOLAMINE', 'FORMALDEHYDE / MELAMINE / TOSYLAMIDE COPOLYMER', 'TETRASODIUM EDTA']) expect(m(n), n).not.toBe('p'); });
   it('scores plain above perfumed above prohibited', () => {
     const s = (t) => scoreCosmetic(t, cos.rules, known).score;
     const plain = s('Aqua, Glycerin, Petrolatum'), perf = s('Aqua, Glycerin, Parfum, Linalool, Limonene, Citral'), ban = s('Aqua, Glycerin, Parfum, Butylphenyl Methylpropional');
