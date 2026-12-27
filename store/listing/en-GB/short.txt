@@ -1,0 +1,1 @@
+Scan food and cosmetics and see what is inside, with a score from 0 to 100.

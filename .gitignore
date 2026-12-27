@@ -11,3 +11,8 @@ public/cut
 pickbright-*.zip
 .env*
 *.zip
+*.jks
+*.keystore
+kodikos*.txt
+*.aab
+*.apk

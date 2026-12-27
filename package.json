@@ -4,7 +4,7 @@
   "description": "",
   "scripts": {
     "dev": "vite",
-    "build": "node scripts/copy-assets.mjs && vite build",
+    "build": "node scripts/copy-assets.mjs && vite build && node scripts/legal-page.mjs",
     "test": "vitest run",
     "rules": "node scripts/build-rules.mjs",
     "data": "node scripts/build-data.mjs",

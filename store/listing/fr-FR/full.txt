@@ -1,0 +1,22 @@
+Scanne le code-barres et vois tout de suite ce que tu achètes.
+
+PickBright donne aux aliments et aux cosmétiques une note de 0 à 100 et t’explique pourquoi : sucre, sel, graisses, fibres, additifs et ingrédients, avec des mots simples et des couleurs.
+
+CE QUE TU PEUX FAIRE
+• Scanner avec la caméra ou taper le numéro
+• Voir ce qui monte et ce qui baisse la note
+• Trouver des produits similaires mieux notés
+• Lire à quoi sert chaque ingrédient d’un cosmétique
+• Garder ton historique, tes favoris, ton étagère et ta routine
+• Ajouter un produit manquant avec une photo de l’étiquette
+
+PAYS ET LANGUES
+Belgique, Pays-Bas, Allemagne, Grèce, Pologne, Roumanie et Royaume-Uni. 7 langues.
+
+DES DONNÉES HONNÊTES
+Plus de 900 000 aliments et 60 000 cosmétiques issus des bases ouvertes Open Food Facts et Open Beauty Facts. Quand les données manquent, nous ne devinons pas : nous te disons qu’il n’y a pas de note.
+
+SANS PUBLICITÉ
+Fonctionne sans compte. Les photos d’étiquettes sont lues sur ton téléphone.
+
+La note est notre propre estimation et non un conseil médical ou nutritionnel. En cas d’allergie, lis toujours l’emballage.

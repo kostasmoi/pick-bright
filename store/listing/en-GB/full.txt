@@ -1,0 +1,22 @@
+Scan the barcode and see at once what you are buying.
+
+PickBright gives food and cosmetics a score from 0 to 100 and shows you why: sugar, salt, fat, fibre, additives and ingredients, in plain words and colours.
+
+WHAT YOU CAN DO
+• Scan with the camera or type the number
+• See what raises and what lowers the score
+• Find similar products with a better score
+• Read what each cosmetic ingredient does
+• Keep your history, saved items, shelf and routine
+• Add a missing product with a photo of its label
+
+COUNTRIES AND LANGUAGES
+Greece, the Netherlands, Belgium, Germany, Poland, Romania and the United Kingdom. 7 languages.
+
+HONEST DATA
+Over 900,000 foods and 60,000 cosmetics from the open databases Open Food Facts and Open Beauty Facts. When there is not enough data we do not guess: we tell you there is no score.
+
+NO ADS
+Works without an account. Label photos are read on your phone.
+
+The score is our own estimate and not medical or dietary advice. For allergies, always read the package.
