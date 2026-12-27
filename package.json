@@ -16,6 +16,7 @@
   "dependencies": {
     "@fontsource-variable/sofia-sans": "^6.0.0",
     "@fontsource-variable/sofia-sans-extra-condensed": "^6.0.0",
+    "@supabase/supabase-js": "^2.121.0",
     "barcode-detector": "^3.2.6",
     "idb": "^8.0.4",
     "onnxruntime-web": "^1.31.1",

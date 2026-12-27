@@ -7,7 +7,7 @@ with gzip.open(food,'rt',encoding='utf-8',newline='\n') as f:
     H=next(f).rstrip('\n').split('\t');I=[H.index(c) for c in C]
     for l in f:
         r=l.rstrip('\n').split('\t');r=[r[i].strip() if i<len(r) else '' for i in I]
-        if not r[1] or not all(r[i] for i in(8,9,10,11,13,14)):continue
+        if not(r[1] or r[2]):continue
         m=re.search(r'/(front_\w+\.\d+)\.\d+\.jpg',r[15]);r[15]='/'+m[1]+'.200.jpg' if m else '';r[16]=r[16][:4];r[6]=r[6][:1510];rows.append(r)
 print(len(rows))
 p=subprocess.Popen(['xz','-6','-T0','-c'],stdin=subprocess.PIPE,stdout=open(out+'/food.tsv.xz','wb'))

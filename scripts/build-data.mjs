@@ -17,14 +17,14 @@ let H;
 for await (const l of lines(food)) {
   const r = l.split('\t'); if (!H) { H = Object.fromEntries(r.map((x, i) => [x, i])); continue; }
   stats.read++; const g = (k) => (r[H[k]] || '').trim(), n = (k) => (g(k) === '' ? null : Math.round(+g(k) * 1000) / 1000);
-  const code = g('code'), name = clip(g('product_name'), 90); if (!name || !validBarcode(code.padStart(13, '0'))) continue;
+  const code = g('code'), named = g('product_name'), name = clip(named || g('brands').split(',')[0], 90); if (!name || !validBarcode(code.padStart(13, '0'))) continue;
   const v = ['energy-kcal_100g', 'fat_100g', 'saturated-fat_100g', 'sugars_100g', 'fiber_100g', 'proteins_100g', 'salt_100g'].map(n);
-  if ([0, 1, 2, 3, 5, 6].some((i) => v[i] === null || Number.isNaN(v[i]))) continue;
+  for (let i = 0; i < 7; i++) if (Number.isNaN(v[i])) v[i] = null; // products without a full table stay in, without a score
   const { type, cat } = classify({ cats: g('categories_en').split(','), name, qty: g('quantity'), v });
   const ads = g('additives_tags').split(',').filter(Boolean).map((x) => x.replace('en:', '')).filter((x, i, a) => !a.some((y) => y !== x && y.startsWith(x) && /^[ivx]+$/.test(y.slice(x.length))));
   const t = clip(g('ingredients_text'), 1500), img = g('image_small_url').match(/\/(front_\w+\.\d+)\.\d+\.jpg/)?.[1] || '';
-  const brand = clip(g('brands').split(',')[0], 40), key = codeKey(code);
-  push(shards, shardOf(key), [key, name, brand, clip(g('quantity'), 20), type, cat, v, ads, img, t, +(g('last_modified_datetime').slice(0, 4)) || 0]);
+  const brand = named ? clip(g('brands').split(',')[0], 40) : '', key = codeKey(code);
+  push(shards, shardOf(key), [key, name, brand, clip(g('quantity'), 20), type, cat, v.some((x) => x !== null) ? v : null, ads, img, t, +(g('last_modified_datetime').slice(0, 4)) || 0]);
   stats.kept++; const s = scoreFood({ v, a: ads, t, type, cat }, additives);
   stats.type[type || 'food'] = (stats.type[type || 'food'] || 0) + 1; if (!cat && !type) stats.noCat++;
   if (s.score === null) stats.why[s.why] = (stats.why[s.why] || 0) + 1; else { stats.scored++; stats.bands[s.band] = (stats.bands[s.band] || 0) + 1; }
@@ -58,8 +58,8 @@ const bs = new Map(), bi = Object.fromEntries(Object.values(CC).map((c) => [c, [
 const TAG = { 'en:greece': 'GR', 'en:netherlands': 'NL', 'en:belgium': 'BE', 'en:germany': 'DE', 'en:poland': 'PL', 'en:romania': 'RO', 'en:united-kingdom': 'UK' };
 for await (const l of lines(beauty)) {
   const p = JSON.parse(l), pick = (k) => p[k] || Object.entries(p).find(([a, x]) => a.startsWith(k + '_') && !/debug|allergens|_with|_n$/.test(a) && typeof x === 'string' && x.length > 2)?.[1] || '';
-  const name = clip(String(pick('product_name')).trim(), 90), t = clip(String(pick('ingredients_text')).trim(), 3000), key = codeKey(p.code); if (!name || !t || !key || key.length > 14) continue;
-  const s = scoreCosmetic(t, cos.rules, known), brand = clip(String(p.brands || '').split(',')[0].trim(), 40), cat = classifyBeauty(p.categories_tags || [], name);
+  const named = String(pick('product_name')).trim(), maker = String(p.brands || '').split(',')[0].trim(), name = clip(named || maker, 90), t = clip(String(pick('ingredients_text')).trim(), 3000), key = codeKey(p.code); if (!name || !key || key.length > 14) continue;
+  const s = scoreCosmetic(t, cos.rules, known), brand = named ? clip(maker, 40) : '', cat = classifyBeauty(p.categories_tags || [], name);
   const im = p.images && Object.keys(p.images).find((k) => /^front_/.test(k)), img = im && p.images[im]?.rev ? `${im}.${p.images[im].rev}` : '';
   b.kept++; if (s.score === null) b.why[s.why] = (b.why[s.why] || 0) + 1; else { b.scored++; b.bands[s.band] = (b.bands[s.band] || 0) + 1; if (s.lines.some((x) => x.k === 'prohibited')) b.prohibited++; }
   push(bs, (Number(key) % 256).toString(16), [key, name, brand, clip(String(p.quantity || ''), 20), 'c', cat, null, [], img, t, p.last_modified_t ? new Date(p.last_modified_t * 1000).getUTCFullYear() : 0]);
@@ -69,4 +69,4 @@ const bcats = (a) => { const o = {}; for (const x of a) if (x[4]) o[x[4]] = (o[x
 dir(`${OUT}/b`); for (const [k, a] of bs) fs.writeFileSync(`${OUT}/b/${k}.json`, JSON.stringify(a)); for (const [c, a] of Object.entries(bi)) fs.writeFileSync(`${OUT}/b/${c}.json`, JSON.stringify(a));
 fs.writeFileSync(`${OUT}/meta.json`, JSON.stringify({ date, foods: stats.kept, foodsScored: stats.scored, beauty: b.kept, countries: Object.fromEntries(Object.values(CC).map((c) => [c, { food: stats.byCountry[c], beauty: bi[c].length, cats: lists[c], bcats: bcats(bi[c]) }])) }));
 console.log(JSON.stringify({ stats, b, files, bigKB: big >> 10 }, null, 1));
-if (stats.kept < 400000 || b.kept < 20000) throw new Error('Data looks incomplete, not publishing');
+if (stats.kept < 850000 || b.kept < 50000) throw new Error('Data looks incomplete, not publishing');
