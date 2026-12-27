@@ -1,3 +1,4 @@
+import artOff from '../art/offline.webp?inline'; // inlined: it has to show without a connection
 import { createContext } from 'preact'; import { useContext, useEffect, useState } from 'preact/hooks'; import { imageUrl } from '../lib/lookup.js'; import { band } from '../lib/score.js';
 export const Ctx = createContext(null); export const useApp = () => useContext(Ctx);
 export const go = (p) => { location.hash = '#/' + p; };
@@ -13,5 +14,5 @@ export function Row({ p }) { const { t } = useApp(); const has = typeof p.score 
   return <li><a class="row" href={'#/p/' + p.code}><Pic p={p} /><span class="row-text"><b>{p.name || p.code}</b>{p.brand && <span>{p.brand}</span>}</span><span class={'mini ' + (b || 'none')}>{has ? <><strong>{p.score}</strong><small>{t(b)}</small></> : <small>{t('noScore')}</small>}</span></a></li>; }
 export const List = ({ items }) => <ul class="list">{items.map((p) => <Row key={p.code + (p.id || '')} p={p} />)}</ul>;
 export const Wait = ({ text }) => <p class="wait" role="status"><span class="sweep" />{text}</p>;
-export function Fail({ retry }) { const { t } = useApp(); return <div class="note"><p>{t('offline')}</p><button class="btn" onClick={retry}>{t('retry')}</button></div>; }
+export function Fail({ retry }) { const { t } = useApp(); return <div class="note"><img class="art" src={artOff} alt="" /><p>{t('offline')}</p><button class="btn" onClick={retry}>{t('retry')}</button></div>; }
 export function Head({ title, back, children }) { const { t } = useApp(); return <header class="head">{back && <button class="ib" aria-label={t('back')} onClick={() => (history.length > 1 ? history.back() : go('food'))}><Icon n="back" /></button>}<h1>{title}</h1>{children}</header>; }
