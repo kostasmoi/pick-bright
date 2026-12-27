@@ -1,0 +1,2 @@
+import { it, expect } from 'vitest'; import { privacy, terms, MAIL } from '../src/lib/legal.js'; import { LANGS } from '../src/lib/i18n.js';
+it('policy and terms have every section in every language', () => { for (const d of [privacy, terms]) for (const l of Object.keys(LANGS)) { expect(d[l].length, l).toBe(d.en.length); expect(d[l].flat().every((x) => x.trim()), l).toBe(true); expect(JSON.stringify(d[l]), l).toContain(MAIL); } });
