@@ -1,4 +1,5 @@
 import { parseInci, matchInci } from './inci.js';
+import { cutShort } from './tidy.js';
 
 export const BANDS = [[80, 'excellent'], [60, 'good'], [40, 'fair'], [20, 'poor'], [0, 'bad']];
 export const band = (s) => BANDS.find(([min]) => s >= min)[1];
@@ -50,12 +51,14 @@ export function implausible(v, type) {
   if (kcal > 950 || fat > 100 || sug > 100 || prot > 100 || salt > 100) return true;
   if (sat > fat + 0.6 || fat + sug + prot + salt > 104) return true;
   if (9 * fat + 4 * prot + 4 * sug > kcal * 1.25 + 25) return true;
+  // More energy than the food could hold even if all the rest were starch.
+  if (kcal > 1.12 * (9 * fat + 4 * prot + 4 * Math.max(0, 100 - fat - prot - salt)) + 15) return true;
   if (kcal > 20 && fat + sug + prot === 0 && salt === 0 && type === 'd') return true;
   return type !== 'd' && type !== 'w' && kcal === 0 && fat + sug + prot + salt === 0;
 }
 
 /** type: '' food, 'd' drink, 'w' water, 'a' alcohol, 'b' baby food, 's' supplement, 'p' mixed with water at home */
-export function scoreFood({ v, a, t, type = '', cat = null }, additiveRules) {
+export function scoreFood({ v, a, t, type = '', cat = null, name = '' }, additiveRules) {
   if (type === 'a' || type === 'b' || type === 's' || type === 'p') return { score: null, why: { a: 'alcohol', b: 'baby', s: 'supplement', p: 'prepare' }[type] };
   if (!v || [0, 1, 2, 3, 5, 6].some((i) => !num(v[i]))) return { score: null, why: 'missing' };
   if (implausible(v, type)) return { score: null, why: 'implausible' };
@@ -86,7 +89,7 @@ export function scoreFood({ v, a, t, type = '', cat = null }, additiveRules) {
   const sum = 100 + lines.reduce((s, x) => s + x.pts, 0);
   let score = Math.round(Math.max(0, Math.min(100, sum)));
   // Without an ingredient list we cannot see additives or sweeteners, so the top band stays closed.
-  const partial = !t && type !== 'w';
+  const partial = (!t && type !== 'w') || cutShort({ v, a: a || [], t, type, cat, name });
   if (partial) score = Math.min(score, 79);
   return { score, band: band(score), lines, additives, partial };
 }

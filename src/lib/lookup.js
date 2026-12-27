@@ -1,6 +1,7 @@
 import { codeKey, shardOf, tokens, prefix, hash, fold } from './text.js';
 import { classify, classifyBeauty } from './classify.js';
 import { scoreFood, scoreCosmetic } from './score.js';
+import { tidy, realText, addMissing } from './tidy.js';
 import { getMine } from './store.js';
 import additives from '../rules/additives.json';
 export { additives };
@@ -23,10 +24,10 @@ export function fromApi(p, code, kind) {
   const n = p.nutriments || {}, num = (k) => { const x = parseFloat(n[k + '_100g']); return Number.isFinite(x) ? Math.round(x * 1000) / 1000 : null; };
   let kcal = num('energy-kcal'); if (kcal === null && num('energy-kj') !== null) kcal = Math.round(num('energy-kj') / 4.184);
   const v = [kcal, num('fat'), num('saturated-fat'), num('sugars'), num('fiber'), num('proteins'), num('salt')];
-  const name = p.product_name || '', cats = p.categories_tags || [], im = (p.image_front_small_url || '').match(/\/(front_\w+\.\d+)\.\d+\.jpg/)?.[1] || '';
-  const base = { code, name, brand: (p.brands || '').split(',')[0].trim(), qty: p.quantity || '', img: im, t: p.ingredients_text || '', year: p.last_modified_t ? new Date(p.last_modified_t * 1000).getUTCFullYear() : 0, kind, live: true };
+  const name = tidy(p.product_name), cats = p.categories_tags || [], im = (p.image_front_small_url || '').match(/\/(front_\w+\.\d+)\.\d+\.jpg/)?.[1] || '';
+  const base = { code, name, brand: tidy(p.brands).split(',')[0].trim(), qty: p.quantity || '', img: im, t: realText(tidy(p.ingredients_text)), year: p.last_modified_t ? new Date(p.last_modified_t * 1000).getUTCFullYear() : 0, kind, live: true };
   if (kind === 'beauty') return { ...base, type: 'c', cat: classifyBeauty(cats, name), v: null, a: [], source: 'obf' };
-  return { ...base, ...classify({ cats, name, qty: base.qty, v }), v, a: (p.additives_tags || []).map((x) => x.replace('en:', '')), source: 'off' };
+  return { ...base, ...classify({ cats, name, qty: base.qty, v }), v, a: addMissing((p.additives_tags || []).map((x) => x.replace('en:', '')), base.t, additives), source: 'off' };
 }
 const FIELDS = 'product_name,brands,quantity,categories_tags,ingredients_text,additives_tags,nutriments,image_front_small_url,last_modified_t';
 const api = async (host, code, kind, ms) => { const r = await json(`${host}/api/v2/product/${code}.json?fields=${FIELDS}`, ms); return r?.status === 1 && r.product ? fromApi(r.product, codeKey(code), kind) : null; };
