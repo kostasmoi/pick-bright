@@ -31,3 +31,4 @@ h1{font:800 40px/1 var(--num)}h2,h3{font:700 21px/1.2 'Sofia Sans Variable',sans
 @media (min-width:560px){.price strong{font-size:200px}}@media (prefers-reduced-motion:reduce){.sweep{animation:none}}
 
 .tag+.pad{margin-top:14px}
+.pics{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px}.pics a{display:grid;justify-items:center;align-content:start;gap:6px;height:100%;padding:12px 4px 10px;background:#fff;border-radius:3px;text-decoration:none;font-weight:550;font-size:15px;line-height:1.2;text-align:center;overflow-wrap:anywhere}.pics img{width:64px;height:64px}
