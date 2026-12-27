@@ -1,0 +1,70 @@
+// Usage: node scripts/build-data.mjs <food.tsv.gz> <openbeautyfacts jsonl.gz> <snapshot date>
+import fs from 'node:fs'; import zlib from 'node:zlib'; import readline from 'node:readline';
+import { shardOf, codeKey, tokens, prefix, hash, validBarcode } from '../src/lib/text.js';
+import { classify, classifyBeauty } from '../src/lib/classify.js';
+import { scoreFood, scoreCosmetic } from '../src/lib/score.js';
+const [food, beauty, date] = process.argv.slice(2), OUT = 'public/data';
+const additives = JSON.parse(fs.readFileSync('src/rules/additives.json')), cos = JSON.parse(fs.readFileSync('src/rules/cosmetics.json')), known = new Set(cos.vocab);
+const CC = { Greece: 'GR', Netherlands: 'NL', Belgium: 'BE', Germany: 'DE', Poland: 'PL', Romania: 'RO', 'United Kingdom': 'UK' };
+const STOP = new Set('mit und der die das den van met een het de des du la le les et au aux of the and with for z ze w i na cu si din din al και με το τα του της απο για από'.split(' '));
+const lines = (f) => readline.createInterface({ input: fs.createReadStream(f).pipe(zlib.createGunzip()), crlfDelay: Infinity });
+const clip = (s, n) => (s.length > n ? s.slice(0, n) : s), dir = (d) => fs.mkdirSync(d, { recursive: true });
+fs.rmSync(OUT, { recursive: true, force: true });
+const shards = new Map(), idx = {}, brandN = {}, lists = {}, stats = { read: 0, kept: 0, scored: 0, why: {}, type: {}, noCat: 0, byCountry: {}, bands: {} };
+for (const c of Object.values(CC)) { idx[c] = []; brandN[c] = new Map(); lists[c] = {}; stats.byCountry[c] = 0; }
+const push = (m, k, v) => { const a = m.get(k); if (a) a.push(v); else m.set(k, [v]); };
+let H;
+for await (const l of lines(food)) {
+  const r = l.split('\t'); if (!H) { H = Object.fromEntries(r.map((x, i) => [x, i])); continue; }
+  stats.read++; const g = (k) => (r[H[k]] || '').trim(), n = (k) => (g(k) === '' ? null : Math.round(+g(k) * 1000) / 1000);
+  const code = g('code'), name = clip(g('product_name'), 90); if (!name || !validBarcode(code.padStart(13, '0'))) continue;
+  const v = ['energy-kcal_100g', 'fat_100g', 'saturated-fat_100g', 'sugars_100g', 'fiber_100g', 'proteins_100g', 'salt_100g'].map(n);
+  if ([0, 1, 2, 3, 5, 6].some((i) => v[i] === null || Number.isNaN(v[i]))) continue;
+  const { type, cat } = classify({ cats: g('categories_en').split(','), name, qty: g('quantity'), v });
+  const ads = g('additives_tags').split(',').filter(Boolean).map((x) => x.replace('en:', '')).filter((x, i, a) => !a.some((y) => y !== x && y.startsWith(x) && /^[ivx]+$/.test(y.slice(x.length))));
+  const t = clip(g('ingredients_text'), 1500), img = g('image_small_url').match(/\/(front_\w+\.\d+)\.\d+\.jpg/)?.[1] || '';
+  const brand = clip(g('brands').split(',')[0], 40), key = codeKey(code);
+  push(shards, shardOf(key), [key, name, brand, clip(g('quantity'), 20), type, cat, v, ads, img, t, +(g('last_modified_datetime').slice(0, 4)) || 0]);
+  stats.kept++; const s = scoreFood({ v, a: ads, t, type, cat }, additives);
+  stats.type[type || 'food'] = (stats.type[type || 'food'] || 0) + 1; if (!cat && !type) stats.noCat++;
+  if (s.score === null) stats.why[s.why] = (stats.why[s.why] || 0) + 1; else { stats.scored++; stats.bands[s.band] = (stats.bands[s.band] || 0) + 1; }
+  for (const c of g('countries_en').split(',')) { const k = CC[c.trim()]; if (!k) continue; stats.byCountry[k]++; idx[k].push([key, name, brand, s.score, cat, img, t ? 1 : 0]); if (brand) brandN[k].set(brand, (brandN[k].get(brand) || 0) + 1); }
+}
+dir(`${OUT}/p`); for (const [k, a] of shards) fs.writeFileSync(`${OUT}/p/${k}.json`, JSON.stringify(a)); shards.clear();
+let files = 4096, big = 0;
+for (const [c, all] of Object.entries(idx)) {
+  dir(`${OUT}/s/${c}`); dir(`${OUT}/c/${c}`);
+  const pop = (e) => (brandN[c].get(e[2]) || 0) + (e[5] ? 30 : 0) + (e[6] ? 20 : 0), P = new Map(all.map((e) => [e, pop(e)]));
+  const top = (a, n) => (a.length > n ? [...a].sort((x, y) => P.get(y) - P.get(x)).slice(0, n) : a), row = (e) => e.slice(0, 6);
+  const m3 = new Map(), byCat = new Map();
+  for (const e of all) {
+    const ts = tokens(e[1] + ' ' + e[2]).filter((t) => !STOP.has(t) && !/^\d+$/.test(t));
+    for (const p of new Set(ts.map(prefix))) push(m3, p, [e, ts.filter((t) => t.startsWith(p))]);
+    if (e[4] && e[3] !== null && e[5] && e[6]) push(byCat, e[4], e);
+  }
+  const write = (k, o) => { const s = JSON.stringify(o); big = Math.max(big, s.length); fs.writeFileSync(`${OUT}/s/${c}/${k}.json`, s); files++; };
+  const out = new Map(), add = (p, o) => push(out, hash(p).toString(36), o);
+  for (const [p, a] of m3) {
+    if (a.length <= 900) { add(p, { e: a.map((x) => row(x[0])) }); continue; }
+    const deep = new Map(); for (const [e, ts] of a) for (const d of new Set(ts.map((t) => t.slice(0, 5)))) push(deep, d, e);
+    add(p, { split: 1, e: top(a.map((x) => x[0]), 400).map(row) }); for (const [d, es] of deep) add('+' + d, { e: top(es, 1500).map(row) });
+  }
+  for (const [k, os] of out) write(k, { split: os.some((o) => o.split) ? 1 : 0, e: os.flatMap((o) => o.e) });
+  const cats = {}; for (const [cat, a] of byCat) { if (a.length < 5) continue; cats[cat] = a.length; const good = a.filter((e) => e[3] >= 40); const score = (e) => e[3] + Math.min(25, 5 * Math.log2(1 + P.get(e) - 50)); fs.writeFileSync(`${OUT}/c/${c}/${cat}.json`, JSON.stringify((good.length >= 8 ? good : a).sort((x, y) => score(y) - score(x)).slice(0, 80).map(row))); files++; }
+  lists[c] = cats;
+}
+// Cosmetics: few enough for one index file per country
+const bs = new Map(), bi = Object.fromEntries(Object.values(CC).map((c) => [c, []])), b = { kept: 0, scored: 0, why: {}, bands: {}, prohibited: 0 };
+const TAG = { 'en:greece': 'GR', 'en:netherlands': 'NL', 'en:belgium': 'BE', 'en:germany': 'DE', 'en:poland': 'PL', 'en:romania': 'RO', 'en:united-kingdom': 'UK' };
+for await (const l of lines(beauty)) {
+  const p = JSON.parse(l), pick = (k) => p[k] || Object.entries(p).find(([a, x]) => a.startsWith(k + '_') && !/debug|allergens|_with|_n$/.test(a) && typeof x === 'string' && x.length > 2)?.[1] || '';
+  const name = clip(String(pick('product_name')).trim(), 90), t = clip(String(pick('ingredients_text')).trim(), 3000), key = codeKey(p.code); if (!name || !t || !key || key.length > 14) continue;
+  const s = scoreCosmetic(t, cos.rules, known), brand = clip(String(p.brands || '').split(',')[0].trim(), 40), cat = classifyBeauty(p.categories_tags || [], name);
+  const im = p.images && Object.keys(p.images).find((k) => /^front_/.test(k)), img = im && p.images[im]?.rev ? `${im}.${p.images[im].rev}` : '';
+  b.kept++; if (s.score === null) b.why[s.why] = (b.why[s.why] || 0) + 1; else { b.scored++; b.bands[s.band] = (b.bands[s.band] || 0) + 1; if (s.lines.some((x) => x.k === 'prohibited')) b.prohibited++; }
+  push(bs, (Number(key) % 256).toString(16), [key, name, brand, clip(String(p.quantity || ''), 20), 'c', cat, null, [], img, t, p.last_modified_t ? new Date(p.last_modified_t * 1000).getUTCFullYear() : 0]);
+  for (const tag of p.countries_tags || []) if (TAG[tag]) bi[TAG[tag]].push([key, name, brand, s.score, cat, img]);
+}
+dir(`${OUT}/b`); for (const [k, a] of bs) fs.writeFileSync(`${OUT}/b/${k}.json`, JSON.stringify(a)); for (const [c, a] of Object.entries(bi)) fs.writeFileSync(`${OUT}/b/${c}.json`, JSON.stringify(a));
+fs.writeFileSync(`${OUT}/meta.json`, JSON.stringify({ date, foods: stats.kept, foodsScored: stats.scored, beauty: b.kept, countries: Object.fromEntries(Object.values(CC).map((c) => [c, { food: stats.byCountry[c], beauty: bi[c].length, cats: lists[c] }])) }));
+console.log(JSON.stringify({ stats, b, files, bigKB: big >> 10 }, null, 1));
