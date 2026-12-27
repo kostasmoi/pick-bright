@@ -22,3 +22,60 @@
   for = "/manifest.webmanifest"
   [headers.values]
     Content-Type = "application/manifest+json"
+
+# First visit: the CDN picks the file by the visitor's country, see src/lib/geo.js
+[[redirects]]
+  from = "/geo"
+  to = "/geo/GR.json"
+  status = 200
+  force = true
+  conditions = {Country = ["GR"]}
+[[redirects]]
+  from = "/geo"
+  to = "/geo/NL.json"
+  status = 200
+  force = true
+  conditions = {Country = ["NL"]}
+[[redirects]]
+  from = "/geo"
+  to = "/geo/BE.json"
+  status = 200
+  force = true
+  conditions = {Country = ["BE"]}
+[[redirects]]
+  from = "/geo"
+  to = "/geo/DE.json"
+  status = 200
+  force = true
+  conditions = {Country = ["DE"]}
+[[redirects]]
+  from = "/geo"
+  to = "/geo/PL.json"
+  status = 200
+  force = true
+  conditions = {Country = ["PL"]}
+[[redirects]]
+  from = "/geo"
+  to = "/geo/RO.json"
+  status = 200
+  force = true
+  conditions = {Country = ["RO"]}
+[[redirects]]
+  from = "/geo"
+  to = "/geo/UK.json"
+  status = 200
+  force = true
+  conditions = {Country = ["GB"]}
+[[redirects]]
+  from = "/geo"
+  to = "/geo/none.json"
+  status = 200
+  force = true
+[[headers]]
+  for = "/geo/*"
+  [headers.values]
+    Cache-Control = "private, no-store"
+[[headers]]
+  for = "/geo"
+  [headers.values]
+    Cache-Control = "private, no-store"

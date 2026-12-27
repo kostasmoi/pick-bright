@@ -34,6 +34,13 @@ export const LIMITS = {
   food: { sugars: [5, 22.5], satfat: [1.5, 5], salt: [0.3, 1.5], fat: [3, 17.5] },
   drink: { sugars: [2.5, 11.25], satfat: [0.75, 2.5], salt: [0.3, 0.75], fat: [1.5, 8.75] },
 };
+/** Scale under a nutrient: where its points reach each level, and where the drawn scale ends. Taken from the same curves as the score. */
+const LEVELS = { energy: [3, 8, 12], fibre: [3], protein: [2] };
+export function barOf(k, f, cap) {
+  const at = (p) => { let lo = 0, hi = cap; if (f(cap) < p) return null; for (let i = 0; i < 40; i++) { const m = (lo + hi) / 2; if (f(m) >= p) hi = m; else lo = m; } return hi; };
+  const lv = LEVELS[k] || [6, 20, 35], stops = lv.map(at).filter((x) => x !== null);
+  return stops.length ? { stops, max: k === 'fibre' ? 6 : k === 'protein' ? 15 : Math.min(cap, stops.at(-1) * 1.5), good: k === 'fibre' || k === 'protein' } : null;
+}
 const num = (x) => typeof x === 'number' && Number.isFinite(x);
 
 /** v = [kcal, fat, satfat, sugars, fibre|null, protein, salt] per 100 g/ml. */
@@ -64,10 +71,13 @@ export function scoreFood({ v, a, t, type = '', cat = null }, additiveRules) {
     { k: 'salt', x: salt, pts: -c.salt(salt) },
     { k: 'energy', x: kcal, pts: pureFat ? -8 : -c.energy(kcal) },
   ];
+  const own = cat === 'milk' && drink ? 5 : 0;
+  const shape = { sugars: [(x) => c.sugars(Math.max(0, x - own)), 100], satfat: [pureFat ? (x) => fatQuality((100 * x) / fat) : c.satfat, pureFat ? fat : 100], salt: [c.salt, 100], energy: [pureFat ? null : c.energy, 900] };
+  for (const x of lines) if (shape[x.k][0]) x.bar = barOf(x.k, ...shape[x.k]);
   // The word follows the points, so the two never contradict each other.
   for (const x of lines.slice(0, 3)) x.lvl = x.pts <= -20 ? 'high' : x.pts <= -6 ? 'mid' : 'low';
-  if (num(fib)) lines.push({ k: 'fibre', x: fib, pts: drink ? 0 : fibre(fib) });
-  lines.push({ k: 'protein', x: prot, pts: drink ? 0 : protein(prot) });
+  if (num(fib)) lines.push({ k: 'fibre', x: fib, pts: drink ? 0 : fibre(fib), bar: drink ? null : barOf('fibre', fibre, 6) });
+  lines.push({ k: 'protein', x: prot, pts: drink ? 0 : protein(prot), bar: drink ? null : barOf('protein', protein, 15) });
   const additives = (a || []).map((e) => ({ e, ...(additiveRules[e] || {}) }));
   const raw = additives.reduce((s, x) => s + (x.r === 'x' ? 25 : x.r === 'h' ? 9 : x.r === 'm' ? 5 : 0), 0);
   if (raw) lines.push({ k: 'additives', x: additives.filter((x) => x.r && x.r !== 'n').length, pts: -Math.min(25, raw) });
