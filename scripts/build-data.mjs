@@ -11,6 +11,9 @@ const STOP = new Set('mit und der die das den van met een het de des du la le le
 const lines = (f) => readline.createInterface({ input: f.endsWith('.xz') ? spawn('xz', ['-dc', f], { stdio: ['ignore', 'pipe', 'inherit'] }).stdout : fs.createReadStream(f).pipe(zlib.createGunzip()), crlfDelay: Infinity });
 const clip = (s, n) => (s.length > n ? s.slice(0, n) : s), dir = (d) => fs.mkdirSync(d, { recursive: true });
 fs.rmSync(OUT, { recursive: true, force: true });
+// What the photos of the pack say (scripts/photo): fills gaps only, never replaces a full table or a typed list.
+const table = async (f) => { const m = new Map(); if (fs.existsSync(f)) for await (const l of lines(f)) { const [k, ...r] = l.split('\t'); if (k) m.set(codeKey(k), r); } return m; };
+const photoFood = await table('data-src/photo-food.tsv.xz'), photoInci = await table('data-src/photo-inci.tsv.xz'), full = (v) => v.every((x, i) => i === 4 || x !== null), fromPhoto = { food: 0, beauty: 0 }, listedAsFood = new Map(); // ingredient lists of cosmetics that volunteers typed on the food side
 // Codes of the cosmetics: many are filed as food too, and the app opens those as the cosmetic (see pick() in lookup.js).
 const cosmeticCodes = new Set(); for await (const l of lines(beauty)) { const k = codeKey(JSON.parse(l).code); if (k) cosmeticCodes.add(k); }
 const seen = new Set(), shards = new Map(), idx = {}, brandN = {}, lists = {}, stats = { read: 0, kept: 0, scored: 0, why: {}, type: {}, noCat: 0, byCountry: {}, bands: {} };
@@ -21,15 +24,16 @@ for await (const l of lines(food)) {
   const r = l.split('\t'); if (!H) { H = Object.fromEntries(r.map((x, i) => [x, i])); continue; }
   stats.read++; const g = (k) => tidy(r[H[k]]), n = (k) => (g(k) === '' ? null : Math.round(+g(k) * 1000) / 1000);
   const code = g('code'), named = realName(g('product_name')) || !realName(g('brands')) ? g('product_name') : '', name = clip(named || g('brands').split(',')[0], 90); if (!name || !validBarcode(code.padStart(13, '0'))) continue;
-  const v = ['energy-kcal_100g', 'fat_100g', 'saturated-fat_100g', 'sugars_100g', 'fiber_100g', 'proteins_100g', 'salt_100g'].map(n);
+  let v = ['energy-kcal_100g', 'fat_100g', 'saturated-fat_100g', 'sugars_100g', 'fiber_100g', 'proteins_100g', 'salt_100g'].map(n);
   for (let i = 0; i < 7; i++) if (Number.isNaN(v[i])) v[i] = null; // products without a full table stay in, without a score
+  const ph = full(v) ? null : photoFood.get(codeKey(code)), shot = ph && ph[7] === 'p' ? 1 : 0; if (ph) { v = ph.slice(0, 7).map((x) => (x === '' ? null : +x)); }
   const { type, cat } = classify({ cats: g('categories_en').split(','), name, qty: g('quantity'), v });
   const tags = g('additives_tags').split(',').filter(Boolean).map((x) => x.replace('en:', '')).filter((x, i, a) => !a.some((y) => y !== x && y.startsWith(x) && /^[ivx]+$/.test(y.slice(x.length))));
   const t = clip(realText(g('ingredients_text')), 1500), ads = addMissing(tags, g('ingredients_text'), additives), img = g('image_small_url').match(/\/(front_\w+\.\d+)\.\d+\.jpg/)?.[1] || '';
   const brand = named ? clip(g('brands').split(',')[0], 40) : '', key = codeKey(code);
-  if (seen.has(key)) continue; seen.add(key);
-  push(shards, shardOf(key), [key, name, brand, clip(g('quantity'), 20), type, cat, v.some((x) => x !== null) ? v : null, ads, img, t, +(g('last_modified_datetime').slice(0, 4)) || 0]);
-  stats.kept++; const s = scoreFood({ v, a: ads, t, type, cat, name }, additives);
+  if (seen.has(key)) continue; seen.add(key); if (t && cosmeticCodes.has(key)) listedAsFood.set(key, t);
+  push(shards, shardOf(key), [key, name, brand, clip(g('quantity'), 20), type, cat, v.some((x) => x !== null) ? v : null, ads, img, t, +(g('last_modified_datetime').slice(0, 4)) || 0, ...(shot ? [1] : [])]);
+  if (ph) fromPhoto.food++; stats.kept++; const s = scoreFood({ v, a: ads, t, type, cat, name }, additives);
   stats.type[type || 'food'] = (stats.type[type || 'food'] || 0) + 1; if (!cat && !type) stats.noCat++;
   if (s.score === null) stats.why[s.why] = (stats.why[s.why] || 0) + 1; else { stats.scored++; stats.bands[s.band] = (stats.bands[s.band] || 0) + 1; }
   if (cosmeticCodes.has(key) && v.filter((x) => x !== null).length < 4) continue;
@@ -63,15 +67,16 @@ const bs = new Map(), bi = Object.fromEntries(Object.values(CC).map((c) => [c, [
 const TAG = { 'en:greece': 'GR', 'en:netherlands': 'NL', 'en:belgium': 'BE', 'en:germany': 'DE', 'en:poland': 'PL', 'en:romania': 'RO', 'en:united-kingdom': 'UK' };
 for await (const l of lines(beauty)) {
   const p = JSON.parse(l), pick = (k) => p[k] || Object.entries(p).find(([a, x]) => a.startsWith(k + '_') && !/debug|allergens|_with|_n$/.test(a) && typeof x === 'string' && x.length > 2)?.[1] || '';
-  const named = tidy(pick('product_name')), maker = tidy(p.brands).split(',')[0].trim(), name = clip(named || maker, 90), t = clip(tidy(pick('ingredients_text')), 3000), key = codeKey(p.code); if (!name || !key || key.length > 14) continue;
+  const named = tidy(pick('product_name')), maker = tidy(p.brands).split(',')[0].trim(), name = clip(named || maker, 90), typed = clip(tidy(pick('ingredients_text')), 3000), key = codeKey(p.code), seenOn = typed || listedAsFood.has(key) ? null : photoInci.get(key)?.[0], t = typed || listedAsFood.get(key) || seenOn || ''; if (!name || !key || key.length > 14) continue;
   const s = scoreCosmetic(t, cos.rules, known), brand = named ? clip(maker, 40) : '', cat = classifyBeauty(p.categories_tags || [], name);
   const im = p.images && Object.keys(p.images).find((k) => /^front_/.test(k)), img = im && p.images[im]?.rev ? `${im}.${p.images[im].rev}` : '';
   b.kept++; if (s.score === null) b.why[s.why] = (b.why[s.why] || 0) + 1; else { b.scored++; b.bands[s.band] = (b.bands[s.band] || 0) + 1; if (s.lines.some((x) => x.k === 'prohibited')) b.prohibited++; }
-  push(bs, (Number(key) % 256).toString(16), [key, name, brand, clip(String(p.quantity || ''), 20), 'c', cat, null, [], img, t, p.last_modified_t ? new Date(p.last_modified_t * 1000).getUTCFullYear() : 0]);
+  push(bs, (Number(key) % 256).toString(16), [key, name, brand, clip(String(p.quantity || ''), 20), 'c', cat, null, [], img, t, p.last_modified_t ? new Date(p.last_modified_t * 1000).getUTCFullYear() : 0, ...(seenOn ? [1] : [])]); if (seenOn) fromPhoto.beauty++;
   for (const tag of p.countries_tags || []) if (TAG[tag]) bi[TAG[tag]].push([key, name, brand, s.score, cat, img]);
 }
 const bcats = (a) => { const o = {}; for (const x of a) if (x[4]) o[x[4]] = (o[x[4]] || 0) + 1; return Object.fromEntries(Object.entries(o).filter(([, n]) => n >= 3)); };
-dir(`${OUT}/b`); for (const [k, a] of bs) fs.writeFileSync(`${OUT}/b/${k}.json`, JSON.stringify(a)); for (const [c, a] of Object.entries(bi)) fs.writeFileSync(`${OUT}/b/${c}.json`, JSON.stringify(a));
+dir(`${OUT}/b`); dir(`${OUT}/bl`); // apart from b/: the host ignores case, so BE.json and be.json would be one file
+ for (const [k, a] of bs) fs.writeFileSync(`${OUT}/b/${k}.json`, JSON.stringify(a)); for (const [c, a] of Object.entries(bi)) fs.writeFileSync(`${OUT}/bl/${c}.json`, JSON.stringify(a));
 fs.writeFileSync(`${OUT}/meta.json`, JSON.stringify({ date, foods: stats.kept, foodsScored: stats.scored, beauty: b.kept, countries: Object.fromEntries(Object.values(CC).map((c) => [c, { food: stats.byCountry[c], beauty: bi[c].length, cats: lists[c], bcats: bcats(bi[c]) }])) }));
-console.log(JSON.stringify({ stats, b, files, bigKB: big >> 10 }, null, 1));
+console.log(JSON.stringify({ stats, b, fromPhoto, files, bigKB: big >> 10 }, null, 1));
 if (stats.kept < 850000 || b.kept < 50000) throw new Error('Data looks incomplete, not publishing');

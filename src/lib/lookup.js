@@ -19,7 +19,7 @@ export const imageUrl = (p, size = 200) => {
   if (!p.img) return null; if (/^(blob|data|https):/.test(p.img)) return p.img;
   const c = p.code.padStart(13, '0'); return `https://images.${p.kind === 'beauty' ? 'openbeautyfacts' : 'openfoodfacts'}.org/images/products/${c.slice(0, 3)}/${c.slice(3, 6)}/${c.slice(6, 9)}/${c.slice(9)}/${p.img}.${size}.jpg`;
 };
-const fromRow = (r, kind) => ({ code: r[0], name: r[1], brand: r[2], qty: r[3], type: r[4], cat: r[5], v: r[6], a: r[7], img: r[8], t: r[9], year: r[10], kind, source: kind === 'beauty' ? 'obf' : 'off' });
+const fromRow = (r, kind) => ({ code: r[0], name: r[1], brand: r[2], qty: r[3], type: r[4], cat: r[5], v: r[6], a: r[7], img: r[8], t: r[9], year: r[10], ...(r[11] ? { photo: true } : {}), kind, source: kind === 'beauty' ? 'obf' : 'off' });
 export function fromApi(p, code, kind) {
   const n = p.nutriments || {}, num = (k) => { const x = parseFloat(n[k + '_100g']); return Number.isFinite(x) ? Math.round(x * 1000) / 1000 : null; };
   let kcal = num('energy-kcal'); if (kcal === null && num('energy-kj') !== null) kcal = Math.round(num('energy-kj') / 4.184);
@@ -61,13 +61,13 @@ export function rank(list, q) {
 }
 export async function search(q, cc, kind = 'food') {
   const ts = tokens(q).filter((t) => t.length > 2 && !/^\d+$/.test(t)).sort((a, b) => b.length - a.length); if (!ts.length) return [];
-  if (kind === 'beauty') return rank(((await data(`b/${cc}.json`)) || []).map(row('beauty')), q).slice(0, 60);
+  if (kind === 'beauty') return rank(((await data(`bl/${cc}.json`)) || []).map(row('beauty')), q).slice(0, 60);
   const get = (k) => data(`s/${cc}/${hash(k).toString(36)}.json`), t = ts[0], a = await get(prefix(t)); if (!a) return [];
   let list = a.e; if (a.split) { const d = await get('+' + t.slice(0, 5)); if (d) list = [...d.e, ...list]; }
   const seen = new Set(); return rank(list.filter((e) => !seen.has(e[0]) && seen.add(e[0])).map(row('food')), q).slice(0, 60);
 }
 export const category = async (cc, cat) => ((await data(`c/${cc}/${cat}.json`)) || []).map(row('food'));
-export const beautyShelf = async (cc, cat) => ((await data(`b/${cc}.json`)) || []).map(row('beauty')).filter((x) => x.cat === cat).sort((a, b) => (b.score ?? -1) - (a.score ?? -1)).slice(0, 80);
+export const beautyShelf = async (cc, cat) => ((await data(`bl/${cc}.json`)) || []).map(row('beauty')).filter((x) => x.cat === cat).sort((a, b) => (b.score ?? -1) - (a.score ?? -1)).slice(0, 80);
 export async function better(p, cc, s) {
   if (p.kind !== 'food' || !p.cat || s === null) return [];
   const mine = new Set(tokens(p.name)); const like = (x) => tokens(x.name).filter((t) => t.length > 3 && mine.has(t)).length;

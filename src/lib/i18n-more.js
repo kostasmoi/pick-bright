@@ -67,6 +67,7 @@ betterNote|{c} verilerinde kayıtlı. Senin marketinde olup olmadığını bilem
 save|Kaydet|Зберегти|حفظ|收藏
 saved|Kaydedildi|Збережено|محفوظ|已收藏
 fix|Bilgileri düzelt|Виправити дані|تصحيح البيانات|更正信息
+readFromPhoto|Bu bilgiler ambalajın fotoğrafından otomatik olarak okundu. Elindeki ambalajla karşılaştır.|Ці дані автоматично зчитано з фото упаковки. Порівняй їх зі своєю.|قُرئت هذه البيانات تلقائيًا من صورة للعبوة. قارنها بعبوتك.|这些信息由系统从包装照片中自动读取，请与你手中的包装核对。
 dataFrom|Veri kaynağı: {s}, son değişiklik {y}.|Дані: {s}, остання зміна {y}.|البيانات من {s}، آخر تعديل {y}.|数据来自 {s}，最后更新于 {y}。
 yours|Bunu sen ekledin. Yalnızca bu telefonda kalır.|Це додано тобою. Зберігається лише на цьому телефоні.|أضفت هذا بنفسك. يبقى على هذا الهاتف فقط.|这是你添加的，只保存在这部手机上。
 scanHint|Barkodu çerçevenin içinde tut|Тримай штрихкод у рамці|ضع الباركود داخل الإطار|将条形码对准框内

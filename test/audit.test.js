@@ -26,3 +26,4 @@ describe('texts', () => {
   it('does not call a badly copied zero drink perfect', () => { const v = [0.3, 0, 0, 0, null, 0, 0.02], s = (t, a) => scoreFood({ v, a, t, type: 'd', cat: 'soda', name: 'Coca-Cola Zero' }, add); expect(s('water', []).score).toBeLessThan(80); expect(s('water', []).partial).toBe(true); expect(s('water, aspartame', ['e951']).partial).toBe(false); });
   it('refuses impossible energy', () => { expect(implausible([866, 8.2, 2.2, 3.7, null, 8.3, 1.2], '')).toBe(true); expect(implausible([899, 99.9, 14, 0, 0, 0, 0], '')).toBe(false); expect(implausible([405, 0, 0, 100, 0, 0, 0], '')).toBe(false); });
 });
+it('no two data files differ only in case: the host would serve one of them for both', () => { const src = fs.readFileSync('scripts/build-data.mjs', 'utf8'); expect(src).toContain('${OUT}/bl/${c}.json'); expect(src).not.toContain('${OUT}/b/${c}.json'); });
