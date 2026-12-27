@@ -70,3 +70,9 @@ describe('cosmetics', () => {
   });
   it('refuses garbage text', () => { expect(scoreCosmetic('lorem, dsf kj, qwe rty, zzz', cos.rules, known).why).toBe('unreadable'); expect(scoreCosmetic('', cos.rules, known).why).toBe('missing'); });
 });
+import { pick } from '../src/lib/lookup.js';
+it('a product filed as food and as cosmetic opens as what it is', () => {
+  const b = { kind: 'beauty', cat: 'face', t: 'aqua' }, none = { kind: 'food', v: null, t: 'aqua, glycerin' }, meal = { kind: 'food', v: [500, 25, 15, 18, null, 8, 0.8], t: 'flour' };
+  expect(pick(none, b)).toBe(b); expect(pick(meal, b)).toBe(meal); expect(pick(none, null)).toBe(none); expect(pick(null, b)).toBe(b); expect(pick(null, null)).toBe(null);
+  expect(pick(none, { ...b, t: '' }).t).toBe('aqua, glycerin');
+});

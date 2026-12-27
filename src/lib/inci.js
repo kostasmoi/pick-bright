@@ -3,6 +3,7 @@ export function parseInci(text) {
   let t = String(text || '').replace(/_/g, '').replace(/\s+/g, ' ');
   const start = t.match(/(?:ingredients?|ingr[eé]dients?|ingredi[eë]nten|inhaltsstoffe|sk[lł]adniki|sk[lł]ad|ingrediente|συστατικ[αά])\s*(?:\([^)]*\))?\s*[:：]/i);
   if (start) t = t.slice(start.index + start[0].length);
+  t = t.replace(/[([]?\s*F\s*\.?\s*I\s*\.?\s*L\s*\.?\s*(?:n\s*[°ºo]\s*)?[A-Z]?\s?\d[\w./-]*\s*[)\]]?/g, ''); // the maker's formula number is not an ingredient
   t = t.replace(/\[?\s*\+\s*\/\s*-\s*:?|may contain\s*:?|peut contenir\s*:?/gi, ', ');
   // commas inside chemical numbers (1,2-hexanediol) are not separators
   const parts = t.split(/,(?!\d)|(?<!\d),|[;•·●|\n]|\.\s|\.$/);

@@ -1,3 +1,4 @@
+import { parseInci } from '../src/lib/inci.js';
 import { describe, it, expect } from 'vitest';
 import { solid, whiteEdge } from '../src/lib/cut.js';
 import { tone, addDoes } from '../src/ui/product.jsx';
@@ -22,3 +23,4 @@ describe('cut-out check', () => {
   });
   it('sees a white edge', () => { expect(whiteEdge(new Uint8ClampedArray(400).fill(255), 10, 10)).toBe(1); expect(whiteEdge(new Uint8ClampedArray(400).fill(90), 10, 10)).toBe(0); });
 });
+it("a maker's formula number is not an ingredient", () => { for (const x of ['(F.I.L. Z280823/1)', 'FIL B12345/2', '(F.I.L. C1234/1).']) expect(parseInci('AQUA, GLYCERIN. ' + x).length, x).toBe(2); expect(parseInci('AQUA, FILAGO GERMANICA EXTRACT').length).toBe(2); });
