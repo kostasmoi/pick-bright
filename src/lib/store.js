@@ -40,8 +40,11 @@ export async function applyItems(rows) {
   }
   setGone(g);
 }
-export const clearPersonal = async () => { const d = await db(); await Promise.all(['scans', 'favs', 'shelf'].map((s) => d.clear(s))); setGone({}); };
-export const wipe = async () => { const d = await db(); await Promise.all(['scans', 'favs', 'shelf', 'mine', 'photos'].map((s) => d.clear(s))); shots.clear(); setGone({}); };
+/** Name, photo and routine: only on this phone. */
+const ME = 'pickbright.me', RO = 'pickbright.routine', get = (k) => { try { return JSON.parse(localStorage.getItem(k)) || {}; } catch { return {}; } }, put = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch { return false; } }, forget = () => { try { localStorage.removeItem(ME); localStorage.removeItem(RO); } catch { /* private mode */ } };
+export const me = () => get(ME), saveMe = (x) => put(ME, x), routine = () => get(RO), saveRoutine = (x) => put(RO, x);
+export const clearPersonal = async () => { const d = await db(); await Promise.all(['scans', 'favs', 'shelf'].map((s) => d.clear(s))); setGone({}); forget(); };
+export const wipe = async () => { const d = await db(); await Promise.all(['scans', 'favs', 'shelf', 'mine', 'photos'].map((s) => d.clear(s))); shots.clear(); setGone({}); forget(); };
 const K = 'pickbright.settings';
 export const settings = () => { try { return JSON.parse(localStorage.getItem(K)) || {}; } catch { return {}; } };
 export const saveSettings = (s) => { try { localStorage.setItem(K, JSON.stringify(s)); } catch { /* private mode: settings last for this visit */ } };
