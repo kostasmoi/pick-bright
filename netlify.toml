@@ -1,6 +1,8 @@
 [build]
   publish = "dist"
-  command = ""
+  command = "node --max-old-space-size=6000 scripts/build-data.mjs data-src/food.tsv.xz data-src/beauty.jsonl.xz 2026-12-26 && npm run build"
+[build.environment]
+  NODE_VERSION = "22"
 [[headers]]
   for = "/*"
   [headers.values]

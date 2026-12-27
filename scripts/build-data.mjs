@@ -1,5 +1,5 @@
 // Usage: node scripts/build-data.mjs <food.tsv.gz> <openbeautyfacts jsonl.gz> <snapshot date>
-import fs from 'node:fs'; import zlib from 'node:zlib'; import readline from 'node:readline';
+import fs from 'node:fs'; import zlib from 'node:zlib'; import readline from 'node:readline'; import { spawn } from 'node:child_process';
 import { shardOf, codeKey, tokens, prefix, hash, validBarcode } from '../src/lib/text.js';
 import { classify, classifyBeauty } from '../src/lib/classify.js';
 import { scoreFood, scoreCosmetic } from '../src/lib/score.js';
@@ -7,7 +7,7 @@ const [food, beauty, date] = process.argv.slice(2), OUT = 'public/data';
 const additives = JSON.parse(fs.readFileSync('src/rules/additives.json')), cos = JSON.parse(fs.readFileSync('src/rules/cosmetics.json')), known = new Set(cos.vocab);
 const CC = { Greece: 'GR', Netherlands: 'NL', Belgium: 'BE', Germany: 'DE', Poland: 'PL', Romania: 'RO', 'United Kingdom': 'UK' };
 const STOP = new Set('mit und der die das den van met een het de des du la le les et au aux of the and with for z ze w i na cu si din din al και με το τα του της απο για από'.split(' '));
-const lines = (f) => readline.createInterface({ input: fs.createReadStream(f).pipe(zlib.createGunzip()), crlfDelay: Infinity });
+const lines = (f) => readline.createInterface({ input: f.endsWith('.xz') ? spawn('xz', ['-dc', f], { stdio: ['ignore', 'pipe', 'inherit'] }).stdout : fs.createReadStream(f).pipe(zlib.createGunzip()), crlfDelay: Infinity });
 const clip = (s, n) => (s.length > n ? s.slice(0, n) : s), dir = (d) => fs.mkdirSync(d, { recursive: true });
 fs.rmSync(OUT, { recursive: true, force: true });
 const shards = new Map(), idx = {}, brandN = {}, lists = {}, stats = { read: 0, kept: 0, scored: 0, why: {}, type: {}, noCat: 0, byCountry: {}, bands: {} };
@@ -68,3 +68,4 @@ for await (const l of lines(beauty)) {
 dir(`${OUT}/b`); for (const [k, a] of bs) fs.writeFileSync(`${OUT}/b/${k}.json`, JSON.stringify(a)); for (const [c, a] of Object.entries(bi)) fs.writeFileSync(`${OUT}/b/${c}.json`, JSON.stringify(a));
 fs.writeFileSync(`${OUT}/meta.json`, JSON.stringify({ date, foods: stats.kept, foodsScored: stats.scored, beauty: b.kept, countries: Object.fromEntries(Object.values(CC).map((c) => [c, { food: stats.byCountry[c], beauty: bi[c].length, cats: lists[c] }])) }));
 console.log(JSON.stringify({ stats, b, files, bigKB: big >> 10 }, null, 1));
+if (stats.kept < 400000 || b.kept < 20000) throw new Error('Data looks incomplete, not publishing');
