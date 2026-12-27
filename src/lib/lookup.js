@@ -29,13 +29,16 @@ export function fromApi(p, code, kind) {
   return { ...base, ...classify({ cats, name, qty: base.qty, v }), v, a: (p.additives_tags || []).map((x) => x.replace('en:', '')), source: 'off' };
 }
 const FIELDS = 'product_name,brands,quantity,categories_tags,ingredients_text,additives_tags,nutriments,image_front_small_url,last_modified_t';
-const api = async (host, code, kind) => { const r = await json(`${host}/api/v2/product/${code}.json?fields=${FIELDS}`); return r?.status === 1 && r.product ? fromApi(r.product, codeKey(code), kind) : null; };
+const api = async (host, code, kind, ms) => { const r = await json(`${host}/api/v2/product/${code}.json?fields=${FIELDS}`, ms); return r?.status === 1 && r.product ? fromApi(r.product, codeKey(code), kind) : null; };
 /** Looks in: products saved on this phone, our copy, then the live open databases. Throws Offline when it cannot know. */
 export async function lookup(raw) {
   const code = codeKey(raw), own = await getMine(code); if (own) return own;
   const res = await Promise.allSettled([data(`p/${shardOf(code)}.json`), data(`b/${(Number(code) % 256).toString(16)}.json`)]);
   const hit = (i, kind) => { const r = res[i].value?.find((x) => x[0] === code); return r ? fromRow(r, kind) : null; };
-  const local = hit(0, 'food') || hit(1, 'beauty'); if (local) return local;
+  const local = hit(0, 'food') || hit(1, 'beauty');
+  // Ours is a copy. When it has too little for a score, see whether someone filled the product in since.
+  if (local && (local.kind === 'beauty' ? !local.t : !local.v || local.v.some((x, i) => x === null && i !== 4))) { const b = local.kind === 'beauty', now = await api(b ? BEAUTY_API : FOOD_API, String(raw).replace(/\D/g, '').padStart(code.length <= 8 ? 8 : 13, '0'), local.kind, 4000).catch(() => null); if (now && (b ? now.t : now.v)) return { ...now, name: now.name || local.name, img: now.img || local.img }; }
+  if (local) return local;
   const full = String(raw).replace(/\D/g, '').padStart(code.length <= 8 ? 8 : 13, '0');
   const live = await Promise.allSettled([api(FOOD_API, full, 'food'), api(BEAUTY_API, full, 'beauty')]);
   const found = live[0].value || live[1].value; if (found) return found;

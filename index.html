@@ -7,6 +7,7 @@
 <meta property="og:title" content="PickBright"><meta property="og:description" content="Scan food and cosmetics and see what is in them."><meta property="og:image" content="https://pickbright.netlify.app/share.png"><meta name="twitter:card" content="summary_large_image">
 <link rel="manifest" href="/manifest.webmanifest"><link rel="icon" href="/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/icon-180.png">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="PickBright">
+<style>#splash{position:fixed;inset:0;z-index:99;background:#14213D;display:flex;flex-direction:column;align-items:center;justify-content:center;transition:opacity .3s}#splash.off{opacity:0;pointer-events:none}#splash>img{width:min(52vw,210px);height:auto}#splash p{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom,0px) + 6vh);margin:0;display:flex;flex-direction:column;align-items:center;gap:8px;color:#fff;font:400 15px system-ui,sans-serif}#splash p img{width:128px;height:auto}</style>
 </head>
-<body><div id="app"></div><script type="module" src="/src/main.jsx"></script></body>
+<body><div id="splash"><img src="/src/art/splash.webp" alt="PickBright" width="420" height="541"><p><span>by</span><img src="/src/art/godforge.webp" alt="GodForge Studios" width="232" height="110"></p></div><div id="app"></div><script type="module" src="/src/main.jsx"></script></body>
 </html>

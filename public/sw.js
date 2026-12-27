@@ -3,7 +3,7 @@ const C = 'pickbright-1';
 async function shell() {
   const c = await caches.open(C), res = await fetch('/', { cache: 'no-cache' }); if (!res.ok) throw new Error('shell ' + res.status);
   const html = await res.clone().text(); await c.put('/', res);
-  await c.addAll(['/data/meta.json', ...new Set(html.match(/\/assets\/[\w.-]+\.(?:js|css)/g))]);
+  await c.addAll(['/data/meta.json', ...new Set(html.match(/\/assets\/[\w.-]+\.(?:js|css|webp)/g))]);
 }
 self.addEventListener('install', (e) => e.waitUntil(shell().then(() => self.skipWaiting())));
 self.addEventListener('activate', (e) => e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k.startsWith('pickbright-') && k !== C && k !== I).map((k) => caches.delete(k)))).then(() => self.clients.claim())));
