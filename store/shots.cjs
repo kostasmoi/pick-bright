@@ -2,7 +2,7 @@ const {chromium}=require('playwright'),fs=require('fs');const U='http://127.0.0.
 const ean=s=>{const d=[...s].map(Number),c=(10-d.reduce((a,x,i)=>a+x*(i%2?3:1),0)%10)%10;return s+c};
 const C={y:ean('520999000001'),b:ean('520999000002'),j:ean('520999000003'),m:ean('520999000004'),c:ean('520999000005'),s:ean('520999000006'),h:ean('520999000007')};
 const N={ // names of invented products, no real brand
-y:{el:'Στραγγιστό γιαούρτι 2%',en:'Strained yogurt 2%',nl:'Griekse yoghurt 2%',fr:'Yaourt grec 2%',de:'Griechischer Joghurt 2%',pl:'Jogurt grecki 2%',ro:'Iaurt grecesc 2%'},
+y:{el:'Στραγγιστό γιαούρτι 2%',en:'Greek yogurt 2%',nl:'Griekse yoghurt 2%',fr:'Yaourt grec 2%',de:'Griechischer Joghurt 2%',pl:'Jogurt grecki 2%',ro:'Iaurt grecesc 2%'},
 b:{el:'Μπισκότα με σοκολάτα',en:'Chocolate biscuits',nl:'Chocoladekoekjes',fr:'Biscuits au chocolat',de:'Schokokekse',pl:'Ciastka czekoladowe',ro:'Biscuiți cu ciocolată'},
 j:{el:'Χυμός πορτοκάλι',en:'Orange juice',nl:'Sinaasappelsap',fr:"Jus d'orange",de:'Orangensaft',pl:'Sok pomarańczowy',ro:'Suc de portocale'},
 m:{el:'Μούσλι με ξηρούς καρπούς',en:'Muesli with nuts',nl:'Muesli met noten',fr:'Muesli aux noix',de:'Nussmüsli',pl:'Musli z orzechami',ro:'Musli cu nuci'},
