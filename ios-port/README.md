@@ -15,10 +15,10 @@ This branch builds the same production PickBright web source locally into a Capa
 
 ## Signed IPA (Windows is fine)
 - Connect this GitHub repo to Codemagic, choose the ios-app branch and the PickBright iOS workflow.
-- In Codemagic's team Code signing identities, configure an App Store distribution certificate and matching provisioning profile (use an App Store Connect API integration to fetch/create them if available). Never paste private signing credentials into chat or GitHub.
+- In Codemagic's Team integrations, add your App Store Connect API key with reference name `PickBright`. In Team Code signing identities, configure an App Store distribution certificate and matching provisioning profile (use an App Store Connect API integration to fetch/create them if available). Never paste private signing credentials into chat or GitHub.
 - Confirm the bundle ID matches the profile. Start a signed build only after checking the provider's cost/allowance. Download the .ipa artifact.
 - In a Mac Xcode project alternatively configure your developer team and App Store distribution signing, then archive and export/upload.
-- The Codemagic config intentionally does not auto-submit or auto-release. Upload the signed IPA with a supported Apple upload tool or configure an authorized App Store Connect integration. Verify the resulting build in TestFlight first.
+- Once you configure the PickBright integration and deliberately start the signed workflow, Codemagic uploads the IPA to App Store Connect. It does not submit for App Review or TestFlight beta review and does not release the app. Verify the resulting build in TestFlight first.
 
 ## Device checks before review
 - Fresh install, country/language selection, tabs, safe areas and keyboard.
