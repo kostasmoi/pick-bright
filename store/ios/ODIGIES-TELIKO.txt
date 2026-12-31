@@ -26,7 +26,7 @@ PickBright: τελευταία βήματα για το App Store, ΜΕ σύνδ
 6. APP STORE CONNECT > Apps > PickBright > iOS App 1.0
    Build: διάλεξε τη νεότερη έκδοση (τον μεγαλύτερο αριθμό).
    App Review Information: βγάλε το «Sign-in required». Στα Notes γράψε:
-     No account is needed. Allow the camera and scan any food or cosmetic barcode, or tap Scan and type a number, for example 5201054017418. An optional account (Sign in with Apple or Google, in Profile) keeps the lists on another phone. It is deleted in Profile > Other > Delete account. Product data and pictures come from Open Food Facts and Open Beauty Facts under open licences. Scores are our own estimate and not medical advice.
+     No account is needed. Allow the camera and scan any food or cosmetic barcode, or tap Scan and type a number, for example 5201054017418. An optional account (Sign in with Apple or Google, in Profile) keeps the lists on another phone. It is deleted in Profile > More > Delete account. Product data and pictures come from Open Food Facts and Open Beauty Facts under open licences. Scores are our own estimate and not medical advice.
    Στοιχεία επικοινωνίας: δείξε μου ποια είναι γραμμένα και ρώτα με αν ισχύουν.
    App Privacy: μένει όπως δημοσιεύτηκε (όνομα, email, User ID, περιεχόμενο χρήστη).
    Content Rights: δείχνει στοιχεία και φωτογραφίες από τα Open Food Facts και Open Beauty Facts με ανοιχτή άδεια. Η πρόταση είναι «περιέχει υλικό τρίτων και έχουμε το δικαίωμα». Ρώτα με πριν το απαντήσεις.
