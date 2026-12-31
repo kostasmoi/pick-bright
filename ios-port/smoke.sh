@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Opens the built app in an iPhone simulator twice: as a new user, and straight on a product. Screens go to $RUNNER_TEMP/screens.
 set -euo pipefail
-APP="$1"; ID="${IOS_BUNDLE_ID:-com.godforgestudios.pickbright}"; OUT="${RUNNER_TEMP:-/tmp}/screens"; mkdir -p "$OUT"
+APP="$1"; ID="${IOS_BUNDLE_ID:-com.moysiadis.pickbright}"; OUT="${RUNNER_TEMP:-/tmp}/screens"; mkdir -p "$OUT"
 test -s "$APP/public/index.html"; test -s "$APP/public/data/meta.json"; test -s "$APP/public/data/p.bin"
 /usr/libexec/PlistBuddy -c 'Print :NSCameraUsageDescription' "$APP/Info.plist"
 echo "::notice::App size $(du -sm "$APP" | cut -f1) MB, $(xcodebuild -version | tr '\n' ' ')"

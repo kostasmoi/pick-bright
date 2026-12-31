@@ -11,7 +11,7 @@ concurrency:
   group: pickbright-ios-${{ github.ref }}
   cancel-in-progress: true
 env:
-  IOS_BUNDLE_ID: com.godforgestudios.pickbright
+  IOS_BUNDLE_ID: com.moysiadis.pickbright
   IOS_BUILD_NUMBER: ${{ github.run_number }}
 jobs:
   simulator:

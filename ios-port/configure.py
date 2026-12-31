@@ -11,7 +11,7 @@ app = root / 'App'
 info = app / 'Info.plist'
 with info.open('rb') as file:
     p = plistlib.load(file)
-bundle = os.environ.get('IOS_BUNDLE_ID', 'com.godforgestudios.pickbright')
+bundle = os.environ.get('IOS_BUNDLE_ID', 'com.moysiadis.pickbright')
 p['CFBundleDisplayName'] = 'PickBright'
 p['NSCameraUsageDescription'] = 'PickBright uses the camera to scan product barcodes and read product labels.'
 p['NSPhotoLibraryUsageDescription'] = 'Choose product photos to read barcodes and ingredient labels.'

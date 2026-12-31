@@ -6,7 +6,7 @@ const change = (path, oldText, newText) => {
   fs.writeFileSync(path, text.replace(oldText, newText));
 };
 const config = {
-  appId: process.env.IOS_BUNDLE_ID || 'com.godforgestudios.pickbright',
+  appId: process.env.IOS_BUNDLE_ID || 'com.moysiadis.pickbright',
   appName: 'PickBright',
   webDir: 'dist',
   ios: { contentInset: 'never', preferredContentMode: 'mobile', backgroundColor: '#E8ECF1' },
