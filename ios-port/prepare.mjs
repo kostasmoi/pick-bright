@@ -63,3 +63,13 @@ change('src/ui/app.jsx', "{ type: 'text/csv' })); const a = document.createEleme
 const line = (path, row) => fs.writeFileSync(path, fs.readFileSync(path, 'utf8').replace(/^camDenied\|.*$/m, () => 'camDenied|' + row));
 line('src/lib/i18n.js', 'Η κάμερα είναι κλειστή για το PickBright. Άνοιξέ την από τις Ρυθμίσεις του κινητού ή γράψε τον αριθμό.|The camera is off for PickBright. Allow it in the phone\'s Settings or type the number.|De camera staat uit voor PickBright. Sta hem toe in Instellingen of typ het nummer.|La caméra est désactivée pour PickBright. Autorise-la dans les Réglages ou tape le numéro.|Die Kamera ist für PickBright aus. Erlaube sie in den Einstellungen oder gib die Nummer ein.|Aparat jest wyłączony dla PickBright. Zezwól w Ustawieniach lub wpisz numer.|Camera este oprită pentru PickBright. Permite-o în Configurări sau scrie numărul.');
 line('src/lib/i18n-more.js', 'PickBright için kamera kapalı. Ayarlar\'dan izin ver ya da numarayı yaz.|Камеру для PickBright вимкнено. Дозволь її в Параметрах або введи номер.|الكاميرا معطلة لتطبيق PickBright. اسمح بها من الإعدادات أو اكتب الرقم.|PickBright 的相机已关闭。请在“设置”中允许，或输入号码。');
+
+// The first release has no accounts: nothing leads to the sign-in page and no account code runs. IOS_ACCOUNTS=1 brings them back.
+if (process.env.IOS_ACCOUNTS !== '1') {
+  change('src/main.jsx', 'startAccount();\n', '// Accounts are off in this release.\n');
+  change('src/ui/app.jsx', '{ login: <Login />, beauty:', '{ beauty:');
+  change('src/ui/profile.jsx', '{!user && <section class="invite">', '{false && <section class="invite">');
+  const answer = (path, row) => fs.writeFileSync(path, fs.readFileSync(path, 'utf8').replace(/^q4a\|.*$/m, () => 'q4a|' + row));
+  answer('src/lib/i18n.js', 'Ναι, προς το παρόν. Σαρώσεις, αποθηκευμένα και ράφι μένουν μόνο σε αυτό το κινητό.|Yes, for now. Scans, saved items and shelf stay on this phone only.|Ja, voorlopig wel. Scans, bewaarde producten en plank blijven alleen op deze telefoon.|Oui, pour le moment. Scans, enregistrements et étagère restent uniquement sur ce téléphone.|Ja, vorerst. Scans, Gemerktes und Regal bleiben nur auf diesem Handy.|Tak, na razie. Skany, zapisane i półka zostają tylko na tym telefonie.|Da, deocamdată. Scanările, salvatele și raftul rămân doar pe acest telefon.');
+  answer('src/lib/i18n-more.js', 'Şimdilik evet. Taramaların, kaydettiklerin ve rafın yalnızca bu telefonda kalır.|Поки що так. Сканування, збережене та полиця лишаються тільки на цьому телефоні.|نعم، حاليًا. تبقى عمليات المسح والمحفوظات والرف على هذا الهاتف فقط.|目前会。扫描、收藏和架子只保存在这部手机上。');
+}

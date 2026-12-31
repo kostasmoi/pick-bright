@@ -9,6 +9,7 @@ This branch builds the same production PickBright web source locally into a Capa
 4. App Store review: account creation is optional in the source; if reviewers should test sync, provide a dedicated test account. Recheck App Privacy against the iOS build; it no longer guesses the country from the IP-based CDN endpoint. Confirm encryption/export compliance separately.
 
 ## Sign-in
+Off in the first release. Set `IOS_ACCOUNTS=1` for the build to turn it on.
 - Apple uses the iOS sheet (`apple-login`, a small local Capacitor plugin) and `signInWithIdToken`. It needs the "Sign in with Apple" capability on the App ID and in the profile, and the bundle ID under Client IDs of the Apple provider in Supabase. No secret.
 - Google uses a browser sheet that returns to the app. It needs the Google provider in Supabase.
 - Each button shows only while its provider is on.
