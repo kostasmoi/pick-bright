@@ -21,6 +21,7 @@
 
 5. ΣΕΛΙΔΑ ΚΑΤΑΣΤΗΜΑΤΟΣ: κείμενα από τα αρχεία .txt και εικόνες από τον φάκελο images (iPhone 6.9"), εδώ: github.com/kostasmoi/pick-bright/tree/ios-app/store/ios
    Κατηγορία Food & Drink, δεύτερη Shopping. Τιμή δωρεάν.
+   Copyright: 2026 GodForge Studios - Konstantinos Moysiadis   (χωρίς ©, το βάζει μόνη της η Apple)
    Privacy Policy URL: https://pickbright.netlify.app/privacy.html   Support URL: https://pickbright.netlify.app/
    App Privacy: Email Address, User ID, Other User Content (αποθηκευμένα και ιστορικό). Μόνο για App Functionality, συνδεδεμένα με τον χρήστη, ΟΧΙ για tracking. Διάβασε πρώτα την πολιτική απορρήτου και πες μου αν κάτι δεν ταιριάζει.
    Στο ερώτημα για Trader (νόμος της ΕΕ) και στα στοιχεία επικοινωνίας, ρώτα με. Μην απαντήσεις εσύ.

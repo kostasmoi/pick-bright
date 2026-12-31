@@ -16,6 +16,7 @@ p['CFBundleDisplayName'] = 'PickBright'
 p['NSCameraUsageDescription'] = 'PickBright uses the camera to scan product barcodes and read product labels.'
 p['NSPhotoLibraryUsageDescription'] = 'Choose product photos to read barcodes and ingredient labels.'
 p['CFBundleURLTypes'] = [{'CFBundleURLName': bundle, 'CFBundleTypeRole': 'Editor', 'CFBundleURLSchemes': [bundle]}]
+p['NSHumanReadableCopyright'] = '© 2026 GodForge Studios - Konstantinos Moysiadis'
 p['ITSAppUsesNonExemptEncryption'] = False  # only HTTPS
 p['UISupportedInterfaceOrientations'] = ['UIInterfaceOrientationPortrait']
 p['UIRequiredDeviceCapabilities'] = ['arm64']
