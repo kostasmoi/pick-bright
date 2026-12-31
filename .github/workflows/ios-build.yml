@@ -47,6 +47,25 @@ jobs:
           name: simulator-screens
           path: ${{ runner.temp }}/screens
           if-no-files-found: ignore
+  # The same archive as an upload, without signing: proves the build for a real iPhone.
+  device:
+    if: github.ref_type == 'branch'
+    runs-on: macos-26
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: bash ios-port/build.sh
+      - name: Archive for iPhone
+        run: |
+          set -o pipefail
+          xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Release \
+            -destination 'generic/platform=iOS' -archivePath "$RUNNER_TEMP/App.xcarchive" CODE_SIGNING_ALLOWED=NO archive | tail -40
+          APP="$RUNNER_TEMP/App.xcarchive/Products/Applications/App.app"
+          (cd "$RUNNER_TEMP" && zip -qr1 app.zip App.xcarchive/Products)
+          echo "::notice::iPhone app $(du -sm "$APP" | cut -f1) MB on the phone, about $(du -m "$RUNNER_TEMP/app.zip" | cut -f1) MB to download, $(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$APP/Info.plist") $(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$APP/Info.plist"), iOS $(/usr/libexec/PlistBuddy -c 'Print :MinimumOSVersion' "$APP/Info.plist")+"
   upload:
     if: github.ref_type == 'tag'
     runs-on: macos-26

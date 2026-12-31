@@ -9,7 +9,7 @@ This branch builds the same production PickBright web source locally into a Capa
 4. App Store review: account creation is optional in the source; if reviewers should test sync, provide a dedicated test account. Recheck App Privacy against the iOS build; it no longer guesses the country from the IP-based CDN endpoint. Confirm encryption/export compliance separately.
 
 ## Build
-- `bash ios-port/build.sh` installs dependencies, runs the web tests, generates the catalog, builds the web bundle and generates the Xcode project in `ios/`. It runs on Linux too; compiling needs macOS with Xcode 26 or newer (Capacitor 8). Use a clean checkout: it patches the source and package.json on purpose (`prepare.mjs`).
+- `bash ios-port/build.sh` installs dependencies, runs the web tests, generates the catalog, builds the web bundle, packs the catalog (`pack.mjs`) and generates the Xcode project in `ios/`. It runs on Linux too; compiling needs macOS with Xcode 26 or newer (Capacitor 8). Use a clean checkout: it patches the source and package.json on purpose (`prepare.mjs`).
 - A push to `ios-app` compiles the app on GitHub Actions and opens it in an iPhone simulator (`smoke.sh`).
 
 ## Upload to App Store Connect (no Mac needed)

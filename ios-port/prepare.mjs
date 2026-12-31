@@ -40,8 +40,10 @@ function startNativeLinks() {
   NativeApp.getLaunchUrl().then((result) => { if (result?.url) handleNativeLink(result.url); }).catch(() => {});
 }`);
 change('src/lib/account.js', "export const signWith = (provider) => act((c) => c.auth.signInWithOAuth({ provider, options: { redirectTo: back() } }));", "export const signWith = async (provider) => { const data = await act((c) => c.auth.signInWithOAuth({ provider, options: { redirectTo: back(), skipBrowserRedirect: true } })); if (data?.url) await Browser.open({ url: data.url }); };");
-// A missing file makes the iOS asset server fail the request instead of answering 404. For bundled data that means "not in our list", not "offline".
-change('src/lib/lookup.js', "export const data = (p) => json('/data/' + p);", "export const data = (p) => json('/data/' + p).catch(() => null);");
+// The catalog is packed into a few files, see pack.mjs.
+fs.copyFileSync('ios-port/bundled.js', 'src/lib/bundled.js');
+change('src/lib/lookup.js', "import additives from '../rules/additives.json';", "import { bundled } from './bundled.js';\nimport additives from '../rules/additives.json';");
+change('src/lib/lookup.js', "export const data = (p) => json('/data/' + p);", "export const data = (p) => bundled(p);");
 // Inside the app location.origin is capacitor://localhost, which nobody else can open.
 change('src/ui/profile.jsx', "url: location.origin + '/' }", "url: 'https://pickbright.netlify.app/' }");
 // A web view cannot download a blob. The list goes through the iOS share sheet (Save to Files, mail, ...).

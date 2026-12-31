@@ -12,6 +12,7 @@ npm install --save --package-lock=false @capacitor/core@8 @capacitor/cli@8 @capa
 node ios-port/prepare.mjs
 node --max-old-space-size=6000 scripts/build-data.mjs data-src/food.tsv.xz data-src/beauty.jsonl.xz 2026-12-27
 npm run build
+node ios-port/pack.mjs dist/data
 test -s dist/index.html
 test -s dist/data/meta.json
 npx cap add ios
