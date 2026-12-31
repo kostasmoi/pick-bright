@@ -50,6 +50,6 @@ export async function signOut() { try { await sync(); } catch { throw new Error(
 export async function deleteAccount() { await act((c) => c.rpc('delete_my_account')); await act((c) => c.auth.signOut({ scope: 'local' })).catch(() => {}); await clearPersonal(); db().removeItem(OWNER); dispatchEvent(new Event('pickbright:synced')); }
 /** Empties the person's rows but keeps the markers, so their other phones remove the products too. */
 export const eraseRemote = () => (user ? act((c) => c.from('items').update({ gone: true, name: '', brand: '', img: '', score: null, cat: null, at: new Date().toISOString() }).eq('user_id', user.id)) : Promise.resolve());
-let waysP; /** Google and Apple buttons show up by themselves once they are switched on at the account server. */
-export const ways = () => (waysP ||= fetch(HOST + '/auth/v1/settings', { headers: { apikey: KEY } }).then((r) => (r.ok ? r.json() : Promise.reject(r.status))).then((x) => ['google', 'apple'].filter((p) => x.external?.[p])).catch(() => { waysP = null; return []; }));
+let waysP; /** The Google button shows up by itself once it is switched on at the account server. Apple is for the iPhone app only: on the web it needs a key that has to be renewed twice a year. */
+export const ways = () => (waysP ||= fetch(HOST + '/auth/v1/settings', { headers: { apikey: KEY } }).then((r) => (r.ok ? r.json() : Promise.reject(r.status))).then((x) => ['google'].filter((p) => x.external?.[p])).catch(() => { waysP = null; return []; }));
 export function useAccount() { const [, draw] = useState(0); useEffect(() => { const f = () => draw((n) => n + 1); watchers.add(f); return () => watchers.delete(f); }, []); return { user, recovery }; }
