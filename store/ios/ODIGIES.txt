@@ -1,0 +1,28 @@
+Χρησιμοποίησε τον Chrome μου, είμαι ήδη συνδεδεμένος στο Apple Developer. Θέλω να ετοιμάσεις την εφαρμογή PickBright για το App Store. Ο κώδικας είναι έτοιμος στο github.com/kostasmoi/pick-bright, κλάδος ios-app. Μη φτιάξεις νέο κώδικα και μην πατήσεις «Submit for Review».
+
+1. ΕΛΕΓΧΟΣ: άνοιξε https://developer.apple.com/account/resources/identifiers/list
+   Πρέπει να υπάρχει App ID: τύπος App, Explicit, Bundle ID ακριβώς com.godforgestudios.pickbright (όχι Wildcard, όχι Services ID).
+   Capabilities: καμία έξτρα δεν χρειάζεται. Αν έχω ανοίξει άλλες (Push, iCloud, Sign in with Apple, Associated Domains), πες μου ποιες πριν τις κλείσεις.
+   Αν λείπει, φτιάξ' το. Αν υπάρχει με άλλο Bundle ID, σταμάτα και πες μου ποιο είναι. Μη σβήσεις τίποτα.
+
+2. APP STORE CONNECT: https://appstoreconnect.apple.com/apps > + > New App
+   Platform iOS, Name «PickBright: food & cosmetics», γλώσσα English (U.K.), Bundle ID com.godforgestudios.pickbright, SKU pickbright-ios, Full Access.
+   Αν υπάρχει ήδη, έλεγξε ότι έχει αυτά τα στοιχεία.
+
+3. ΚΛΕΙΔΙ: Users and Access > Integrations > App Store Connect API > Team Keys. Ρώτα με μία φορά πριν το δημιουργήσεις. Νέο κλειδί, όνομα PickBright GitHub, ρόλος Admin.
+   Το αρχείο AuthKey_....p8 κατεβαίνει μόνο μία φορά. Μετακίνησέ το από τα Downloads σε φάκελο C:\PickBright-kleidia. Μην το ανοίξεις, μην το διαβάσεις και μην το βάλεις ποτέ μέσα σε κώδικα.
+
+4. GITHUB: βάλε 4 secrets στο αποθετήριο με το gh, χωρίς να εμφανιστεί το περιεχόμενο του κλειδιού:
+   gh secret set ASC_KEY_ID --repo kostasmoi/pick-bright --body "το Key ID"
+   gh secret set ASC_ISSUER_ID --repo kostasmoi/pick-bright --body "το Issuer ID (πάνω από τη λίστα κλειδιών)"
+   gh secret set APPLE_TEAM_ID --repo kostasmoi/pick-bright --body "το Team ID (developer.apple.com/account > Membership details)"
+   cmd /c "gh secret set ASC_KEY_P8 --repo kostasmoi/pick-bright < C:\PickBright-kleidia\AuthKey_....p8"
+   Έλεγχος: gh secret list --repo kostasmoi/pick-bright πρέπει να δείχνει και τα 4 ονόματα.
+
+5. ΣΕΛΙΔΑ ΚΑΤΑΣΤΗΜΑΤΟΣ: κείμενα από τα αρχεία .txt και εικόνες από τον φάκελο images (iPhone 6.9"), εδώ: github.com/kostasmoi/pick-bright/tree/ios-app/store/ios
+   Κατηγορία Food & Drink, δεύτερη Shopping. Τιμή δωρεάν.
+   Privacy Policy URL: https://pickbright.netlify.app/privacy.html   Support URL: https://pickbright.netlify.app/
+   App Privacy: Email Address, User ID, Other User Content (αποθηκευμένα και ιστορικό). Μόνο για App Functionality, συνδεδεμένα με τον χρήστη, ΟΧΙ για tracking. Διάβασε πρώτα την πολιτική απορρήτου και πες μου αν κάτι δεν ταιριάζει.
+   Στο ερώτημα για Trader (νόμος της ΕΕ) και στα στοιχεία επικοινωνίας, ρώτα με. Μην απαντήσεις εσύ.
+
+Στο τέλος πες μου τι βρήκες σωστό, τι άλλαξες και αν μπήκαν τα 4 secrets.
