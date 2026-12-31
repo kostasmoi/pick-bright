@@ -1,10 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
 cd "$(dirname "$0")/.."
-if [[ "$(uname -s)" != Darwin ]]; then
-  echo "This script needs macOS and Xcode." >&2; exit 1
-fi
-xcodebuild -version
+# The project can be generated anywhere; compiling it needs macOS and Xcode 26 or newer.
+if [[ "$(uname -s)" == Darwin ]]; then xcodebuild -version; fi
 node --version
 command -v xz >/dev/null || brew install xz
 npm ci

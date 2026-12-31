@@ -40,3 +40,14 @@ function startNativeLinks() {
   NativeApp.getLaunchUrl().then((result) => { if (result?.url) handleNativeLink(result.url); }).catch(() => {});
 }`);
 change('src/lib/account.js', "export const signWith = (provider) => act((c) => c.auth.signInWithOAuth({ provider, options: { redirectTo: back() } }));", "export const signWith = async (provider) => { const data = await act((c) => c.auth.signInWithOAuth({ provider, options: { redirectTo: back(), skipBrowserRedirect: true } })); if (data?.url) await Browser.open({ url: data.url }); };");
+// A missing file makes the iOS asset server fail the request instead of answering 404. For bundled data that means "not in our list", not "offline".
+change('src/lib/lookup.js', "export const data = (p) => json('/data/' + p);", "export const data = (p) => json('/data/' + p).catch(() => null);");
+// Inside the app location.origin is capacitor://localhost, which nobody else can open.
+change('src/ui/profile.jsx', "url: location.origin + '/' }", "url: 'https://pickbright.netlify.app/' }");
+// A web view cannot download a blob. The list goes through the iOS share sheet (Save to Files, mail, ...).
+change('src/ui/app.jsx', "const u = URL.createObjectURL(new Blob(", "const file = new File(");
+change('src/ui/app.jsx', "{ type: 'text/csv' })); const a = document.createElement('a'); a.href = u; a.download = 'pickbright-shop-test.csv'; a.click(); setTimeout(() => URL.revokeObjectURL(u), 5000); }", "'pickbright-shop-test.csv', { type: 'text/csv' }); navigator.share({ files: [file] }).catch((e) => e.name !== 'AbortError' && console.warn('share', e)); }");
+// The camera is allowed in the phone's settings, not in a browser.
+const line = (path, row) => fs.writeFileSync(path, fs.readFileSync(path, 'utf8').replace(/^camDenied\|.*$/m, () => 'camDenied|' + row));
+line('src/lib/i18n.js', 'Η κάμερα είναι κλειστή για το PickBright. Άνοιξέ την από τις Ρυθμίσεις του κινητού ή γράψε τον αριθμό.|The camera is off for PickBright. Allow it in the phone\'s Settings or type the number.|De camera staat uit voor PickBright. Sta hem toe in Instellingen of typ het nummer.|La caméra est désactivée pour PickBright. Autorise-la dans les Réglages ou tape le numéro.|Die Kamera ist für PickBright aus. Erlaube sie in den Einstellungen oder gib die Nummer ein.|Aparat jest wyłączony dla PickBright. Zezwól w Ustawieniach lub wpisz numer.|Camera este oprită pentru PickBright. Permite-o în Configurări sau scrie numărul.');
+line('src/lib/i18n-more.js', 'PickBright için kamera kapalı. Ayarlar\'dan izin ver ya da numarayı yaz.|Камеру для PickBright вимкнено. Дозволь її в Параметрах або введи номер.|الكاميرا معطلة لتطبيق PickBright. اسمح بها من الإعدادات أو اكتب الرقم.|PickBright 的相机已关闭。请在“设置”中允许，或输入号码。');

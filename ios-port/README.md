@@ -9,16 +9,16 @@ This branch builds the same production PickBright web source locally into a Capa
 4. App Store review: account creation is optional in the source; if reviewers should test sync, provide a dedicated test account. Recheck App Privacy against the iOS build; it no longer guesses the country from the IP-based CDN endpoint. Confirm encryption/export compliance separately.
 
 ## Build
-- Requires macOS, Xcode 26+ (Capacitor 8), Node 22, xz, and npm access.
-- `bash ios-port/build.sh` installs dependencies, runs existing web tests, generates the catalog, compiles the web bundle, generates a fresh Xcode project, and adds iPhone configuration, barcode plugin, permissions, icon and native auth callback. Run in a clean checkout: it changes generated source and package.json on purpose. The production web CI is unaffected on main.
-- GitHub Actions workflow `PickBright iOS validation` checks an unsigned simulator compile. It is not a distributable IPA and does not send anything to Apple.
+- `bash ios-port/build.sh` installs dependencies, runs the web tests, generates the catalog, builds the web bundle and generates the Xcode project in `ios/`. It runs on Linux too; compiling needs macOS with Xcode 26 or newer (Capacitor 8). Use a clean checkout: it patches the source and package.json on purpose (`prepare.mjs`).
+- A push to `ios-app` compiles the app on GitHub Actions and opens it in an iPhone simulator (`smoke.sh`).
 
-## Signed IPA (Windows is fine)
-- Connect this GitHub repo to Codemagic, choose the ios-app branch and the PickBright iOS workflow.
-- In Codemagic's Team integrations, add your App Store Connect API key with reference name `PickBright`. In Team Code signing identities, configure an App Store distribution certificate and matching provisioning profile (use an App Store Connect API integration to fetch/create them if available). Never paste private signing credentials into chat or GitHub.
-- Confirm the bundle ID matches the profile. Start a signed build only after checking the provider's cost/allowance. Download the .ipa artifact.
-- In a Mac Xcode project alternatively configure your developer team and App Store distribution signing, then archive and export/upload.
-- Once you configure the PickBright integration and deliberately start the signed workflow, Codemagic uploads the IPA to App Store Connect. It does not submit for App Review or TestFlight beta review and does not release the app. Verify the resulting build in TestFlight first.
+## Upload to App Store Connect (no Mac needed)
+1. In App Store Connect create the app with bundle ID `com.godforgestudios.pickbright`.
+2. App Store Connect > Users and Access > Integrations > App Store Connect API: create a team key with the Admin role (needed for cloud signing).
+3. GitHub > Settings > Secrets and variables > Actions, add: `ASC_KEY_ID`, `ASC_ISSUER_ID`, `APPLE_TEAM_ID`, `ASC_KEY_P8` (the whole text of the .p8 file). Never put them in the repository or in a chat.
+4. Push a tag such as `ios-1.0.0-1`. The build is signed and uploaded; it shows up in TestFlight. Nothing is submitted for review.
+
+`codemagic.yaml` is an alternative route to the same result; use one of the two.
 
 ## Device checks before review
 - Fresh install, country/language selection, tabs, safe areas and keyboard.
