@@ -16,7 +16,7 @@ fs.writeFileSync('capacitor.config.json', JSON.stringify(config, null, 2) + '\n'
 fs.copyFileSync('ios-port/scan.jsx', 'src/ui/scan.jsx');
 change('src/main.jsx', "if (import.meta.env.PROD && 'serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(() => {});", "// Native iOS uses bundled assets, not a service worker.");
 change('src/lib/geo.js', "export async function guessCountry(get = fetch, ms = 2500) {\n  try {\n    const r = await get('/geo', { cache: 'no-store', signal: AbortSignal.timeout(ms) });\n    const { cc } = await r.json();\n    return COUNTRIES.some((c) => c[0] === cc) ? cc : null;\n  } catch { return null; }\n}", "export async function guessCountry() { return null; } // Native iOS: country is selected manually.");
-change('src/lib/account.js', "import { useEffect, useState } from 'preact/hooks';", "import { App as NativeApp } from '@capacitor/app';\nimport { Browser } from '@capacitor/browser';\nimport { useEffect, useState } from 'preact/hooks';");
+change('src/lib/account.js', "import { useEffect, useState } from 'preact/hooks';", "import { App as NativeApp } from '@capacitor/app';\nimport { Browser } from '@capacitor/browser';\nimport { registerPlugin } from '@capacitor/core';\nimport { useEffect, useState } from 'preact/hooks';");
 change('src/lib/account.js', 'export function startAccount() {', 'export function startAccount() {\n  startNativeLinks();');
 change('src/lib/account.js', "const back = () => location.origin + '/';", `const callbackScheme = '${config.appId}';
 const back = () => callbackScheme + '://auth/callback';
@@ -39,7 +39,17 @@ function startNativeLinks() {
   NativeApp.addListener('appUrlOpen', ({ url }) => handleNativeLink(url)).catch(() => {});
   NativeApp.getLaunchUrl().then((result) => { if (result?.url) handleNativeLink(result.url); }).catch(() => {});
 }`);
-change('src/lib/account.js', "export const signWith = (provider) => act((c) => c.auth.signInWithOAuth({ provider, options: { redirectTo: back() } }));", "export const signWith = async (provider) => { const data = await act((c) => c.auth.signInWithOAuth({ provider, options: { redirectTo: back(), skipBrowserRedirect: true } })); if (data?.url) await Browser.open({ url: data.url }); };");
+change('src/lib/account.js', "export const signWith = (provider) => act((c) => c.auth.signInWithOAuth({ provider, options: { redirectTo: back() } }));", `const AppleLogin = registerPlugin('AppleLogin');
+/** Apple through the iOS sheet, Google through a browser sheet that comes back to the app. Closing the sheet is not an error. */
+export async function signWith(provider) {
+  if (provider !== 'apple') { const data = await act((c) => c.auth.signInWithOAuth({ provider, options: { redirectTo: back(), skipBrowserRedirect: true } })); if (data?.url) await Browser.open({ url: data.url }); return; }
+  const nonce = [...crypto.getRandomValues(new Uint8Array(24))].map((x) => x.toString(16).padStart(2, '0')).join(''); let r;
+  try { r = await AppleLogin.authorize({ nonce }); }
+  catch (e) { console.warn('apple', e); throw new Error(e.code === 'CANCELED' ? '' : 'e_other'); }
+  await act((c) => c.auth.signInWithIdToken({ provider: 'apple', token: r.token, nonce }));
+  if (r.name) await act((c) => c.auth.updateUser({ data: { full_name: r.name } })).catch(() => {});
+}`);
+change('src/lib/account.js', "['google'].filter", "['apple', 'google'].filter");
 // The catalog is packed into a few files, see pack.mjs.
 fs.copyFileSync('ios-port/bundled.js', 'src/lib/bundled.js');
 change('src/lib/lookup.js', "import additives from '../rules/additives.json';", "import { bundled } from './bundled.js';\nimport additives from '../rules/additives.json';");

@@ -8,7 +8,7 @@ command -v xz >/dev/null || brew install xz
 npm ci
 npm test
 # Install native dependencies only in the iOS build checkout; the web project's lockfile is unaffected.
-npm install --save --package-lock=false @capacitor/core@8 @capacitor/cli@8 @capacitor/ios@8 @capacitor/app@8 @capacitor/browser@8 @capacitor/barcode-scanner@3.1.5
+npm install --save --package-lock=false @capacitor/core@8 @capacitor/cli@8 @capacitor/ios@8 @capacitor/app@8 @capacitor/browser@8 @capacitor/barcode-scanner@3.1.5 ./ios-port/apple-login
 node ios-port/prepare.mjs
 node --max-old-space-size=6000 scripts/build-data.mjs data-src/food.tsv.xz data-src/beauty.jsonl.xz 2026-12-27
 npm run build

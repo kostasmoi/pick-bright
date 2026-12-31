@@ -47,4 +47,7 @@ build = os.environ.get('IOS_BUILD_NUMBER', '1')
 if not re.fullmatch(r'[0-9]+', build):
     raise ValueError('IOS_BUILD_NUMBER must be numeric')
 text = re.sub(r'CURRENT_PROJECT_VERSION = [^;]+;', f'CURRENT_PROJECT_VERSION = {build};', text)
+# Sign in with Apple. The App ID and the provisioning profile need the same capability.
+(app / 'App.entitlements').write_bytes(plistlib.dumps({'com.apple.developer.applesignin': ['Default']}))
+text = text.replace('INFOPLIST_FILE = App/Info.plist;', 'CODE_SIGN_ENTITLEMENTS = App/App.entitlements;\n\t\t\t\tINFOPLIST_FILE = App/Info.plist;')
 pbx.write_text(text)

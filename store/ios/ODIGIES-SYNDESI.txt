@@ -1,0 +1,25 @@
+PickBright: άνοιγμα της σύνδεσης με Google και Apple. Όλα στον Chrome μου. Ο κώδικας είναι έτοιμος, μην τον αλλάξεις. Μη σβήσεις τίποτα, μην πειράξεις άλλη εφαρμογή ή άλλο έργο και μην πατήσεις «Submit for Review».
+Κωδικούς (Client Secret) αντέγραψέ τους μόνο από τη μία σελίδα στην άλλη. Μην τους γράψεις στη συνομιλία, σε αρχείο ή στο GitHub.
+
+1. APPLE, https://developer.apple.com/account/resources/identifiers/list
+   Στο App ID com.moysiadis.pickbright άνοιξε τη δυνατότητα «Sign in with Apple» (Enable as a primary App ID) και αποθήκευσε.
+   Το App Store προφίλ του γίνεται τότε άκυρο: φτιάξ' το ξανά με το ίδιο πιστοποιητικό και φέρε το καινούργιο στο Codemagic.
+
+2. GOOGLE, https://console.cloud.google.com
+   Φτιάξε έργο «PickBright» (ή χρησιμοποίησε το αν υπάρχει). Δεν χρειάζεται κάρτα. Αν ζητήσει πληρωμή, σταμάτα και πες μου.
+   Google Auth Platform: όνομα PickBright, External. Για το email υποστήριξης ρώτα με. Σελίδα https://pickbright.netlify.app, απόρρητο https://pickbright.netlify.app/privacy.html. Μόνο email, profile, openid.
+   Clients > Create client > Web application, όνομα PickBright
+     Authorized JavaScript origins: https://pickbright.netlify.app
+     Authorized redirect URIs: https://nxotwdckwpihxgwfhjli.supabase.co/auth/v1/callback
+   Audience: πάτα «Publish app», αλλιώς μπαίνουν μόνο δοκιμαστές.
+
+3. SUPABASE, έργο pickbright (nxotwdckwpihxgwfhjli) > Authentication
+   Sign In / Providers > Google: άνοιξέ το και βάλε Client ID και Client Secret από το βήμα 2.
+   Sign In / Providers > Apple: άνοιξέ το. Στο Client IDs γράψε com.moysiadis.pickbright. Το Secret Key μένει κενό.
+   URL Configuration > Redirect URLs: πρόσθεσε com.moysiadis.pickbright://auth/callback και κράτα τα υπόλοιπα.
+
+4. CODEMAGIC: ξεκίνα ξανά το workflow pickbright-ios από τον κλάδο ios-app (μετά το βήμα 1). Η νέα έκδοση πάει μόνη της στο TestFlight, στην ίδια ομάδα. Αν αποτύχει, πες μου τις τελευταίες γραμμές του σφάλματος.
+
+5. NETLIFY, https://app.netlify.com, ομάδα godforgestudios: πες μου πόσα credits μένουν αυτόν τον μήνα. Μην αλλάξεις κάτι και μην κάνεις deploy.
+
+Στο τέλος πες μου τι έγινε από κάθε βήμα και πόσα credits έδειξε το Netlify.

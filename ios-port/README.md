@@ -8,6 +8,11 @@ This branch builds the same production PickBright web source locally into a Capa
 3. For the existing scoring data, check the README's note about verifying EU annex source freshness before launch.
 4. App Store review: account creation is optional in the source; if reviewers should test sync, provide a dedicated test account. Recheck App Privacy against the iOS build; it no longer guesses the country from the IP-based CDN endpoint. Confirm encryption/export compliance separately.
 
+## Sign-in
+- Apple uses the iOS sheet (`apple-login`, a small local Capacitor plugin) and `signInWithIdToken`. It needs the "Sign in with Apple" capability on the App ID and in the profile, and the bundle ID under Client IDs of the Apple provider in Supabase. No secret.
+- Google uses a browser sheet that returns to the app. It needs the Google provider in Supabase.
+- Each button shows only while its provider is on.
+
 ## Build
 - `bash ios-port/build.sh` installs dependencies, runs the web tests, generates the catalog, builds the web bundle, packs the catalog (`pack.mjs`) and generates the Xcode project in `ios/`. It runs on Linux too; compiling needs macOS with Xcode 26 or newer (Capacitor 8). Use a clean checkout: it patches the source and package.json on purpose (`prepare.mjs`).
 - A push to `ios-app` compiles the app on GitHub Actions and opens it in an iPhone simulator (`smoke.sh`).
