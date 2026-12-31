@@ -13,7 +13,16 @@ shot() {
   sips -s format jpeg -s formatOptions 45 --resampleWidth 300 "$OUT/$1.png" --out "$OUT/$1.jpg" >/dev/null
   base64 -i "$OUT/$1.jpg" | tr -d '\n' | fold -w 3500 | awk -v n="$1" '{printf "::notice title=%s-%02d::%s\n", n, NR, $0}' > "$OUT/$1.txt"
 }
-xcrun simctl install "$UDID" "$APP"; xcrun simctl launch "$UDID" "$ID"; sleep 25; shot new
+# A blank screen makes a tiny picture (about 11 KB with a system banner, 20 KB or more with the app drawn). Waits until the app is drawn.
+drawn() {
+  local from=$SECONDS size=0
+  while (( SECONDS - from < $2 )); do sleep 3; shot "$1"; size=$(stat -f %z "$OUT/$1.jpg"); (( size > 15000 )) && break; done
+  echo "::notice::Screen $1 ($3): $size bytes after $((SECONDS - from)) s"
+  (( size > 15000 )) || { echo "::error::Screen $1 stayed blank"; exit 1; }
+}
+xcrun simctl install "$UDID" "$APP"; xcrun simctl launch "$UDID" "$ID"; drawn new 120 "first start, simulator just booted"
+xcrun simctl terminate "$UDID" "$ID"; xcrun simctl uninstall "$UDID" "$ID"; xcrun simctl install "$UDID" "$APP"
+xcrun simctl launch "$UDID" "$ID"; drawn new 30 "first start again, freshly installed"
 xcrun simctl terminate "$UDID" "$ID"
 python3 - "$APP/public/index.html" <<'PY'
 import sys
