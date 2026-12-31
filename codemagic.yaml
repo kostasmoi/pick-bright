@@ -10,6 +10,7 @@ workflows:
       node: 22
       vars:
         IOS_BUNDLE_ID: com.moysiadis.pickbright
+        IOS_ACCOUNTS: "1"
       ios_signing:
         distribution_type: app_store
         bundle_identifier: com.moysiadis.pickbright
