@@ -13,6 +13,7 @@ concurrency:
 env:
   IOS_BUNDLE_ID: com.moysiadis.pickbright
   IOS_BUILD_NUMBER: ${{ github.run_number }}
+  IOS_ACCOUNTS: '1'
 jobs:
   simulator:
     if: github.ref_type == 'branch'

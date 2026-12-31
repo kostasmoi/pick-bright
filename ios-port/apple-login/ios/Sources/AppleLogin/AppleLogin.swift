@@ -39,7 +39,9 @@ public class AppleLogin: CAPPlugin, CAPBridgedPlugin, ASAuthorizationControllerD
         }
         // Apple gives the name only the first time.
         let name = [id.fullName?.givenName, id.fullName?.familyName].compactMap { $0 }.joined(separator: " ")
-        call?.resolve(["token": token, "name": name])
+        // The code is used once, to end the link with Apple when the account is deleted.
+        let code = id.authorizationCode.flatMap { String(data: $0, encoding: .utf8) } ?? ""
+        call?.resolve(["token": token, "name": name, "code": code])
     }
 
     public func authorizationController(controller: ASAuthorizationController, didCompleteWithError error: Error) {

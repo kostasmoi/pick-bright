@@ -16,6 +16,9 @@ p['CFBundleDisplayName'] = 'PickBright'
 p['NSCameraUsageDescription'] = 'PickBright uses the camera to scan product barcodes and read product labels.'
 p['NSPhotoLibraryUsageDescription'] = 'Choose product photos to read barcodes and ingredient labels.'
 p['CFBundleURLTypes'] = [{'CFBundleURLName': bundle, 'CFBundleTypeRole': 'Editor', 'CFBundleURLSchemes': [bundle]}]
+google = pathlib.Path('ios-port/google-client-id.txt')
+if google.exists():  # Google's page comes back to the app through this address
+    p['CFBundleURLTypes'].append({'CFBundleURLName': 'google', 'CFBundleTypeRole': 'Editor', 'CFBundleURLSchemes': ['.'.join(reversed(google.read_text().strip().split('.')))]})
 p['NSHumanReadableCopyright'] = '© 2026 GodForge Studios - Konstantinos Moysiadis'
 p['ITSAppUsesNonExemptEncryption'] = False  # only HTTPS
 p['UISupportedInterfaceOrientations'] = ['UIInterfaceOrientationPortrait']

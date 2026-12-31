@@ -1,0 +1,35 @@
+PickBright: τελευταία βήματα για το App Store, ΜΕ σύνδεση Google και Apple. Όλα στον Chrome μου. Μη σβήσεις τίποτα χωρίς να με ρωτήσεις, μην πειράξεις άλλη εφαρμογή ή άλλο έργο και ΜΗΝ πατήσεις «Submit for Review». Αυτό το πατάω εγώ.
+Κωδικούς και κλειδιά τα βάζω εγώ στη σελίδα. Μην τα γράψεις στη συνομιλία, σε αρχείο ή στο GitHub.
+Αν τρέχει ήδη χτίσιμο στο Codemagic, άσ' το. Χρειάζεται όμως καινούργιο μετά το βήμα 1.
+
+1. GOOGLE, έργο PickBright (λογαριασμός godforgestudios) > Google Auth Platform > Clients > Create client
+   Τύπος iOS, όνομα PickBright iPhone, Bundle ID com.moysiadis.pickbright, App Store ID 6854120905.
+   Αντέγραψε το Client ID (τελειώνει σε .apps.googleusercontent.com). Δεν είναι κωδικός.
+   α) Στο GitHub, kostasmoi/pick-bright, κλάδος ios-app: φτιάξε το αρχείο ios-port/google-client-id.txt με μόνο αυτό το Client ID μέσα.
+   β) Στο Supabase (έργο pickbright) > Authentication > Sign In / Providers > Google > Client IDs: πρόσθεσέ το μετά το παλιό, με κόμμα. Το παλιό μένει πρώτο.
+   Έτσι η σελίδα της Google γράφει PickBright και όχι Supabase.
+
+2. SUPABASE > Authentication > URL Configuration
+   Site URL: https://pickbright.netlify.app
+   Redirect URLs: πρόσθεσε https://pickbright.netlify.app/ και κράτα το com.moysiadis.pickbright://auth/callback
+
+3. APPLE, κλειδί για τη διαγραφή λογαριασμού: https://developer.apple.com/account/resources/authkeys/list
+   Νέο κλειδί, όνομα PickBright Sign In, μόνο «Sign in with Apple», Primary App ID com.moysiadis.pickbright. Το αρχείο .p8 κατεβαίνει μία φορά: πες μου να το φυλάξω.
+   Στο Supabase (έργο pickbright) > Edge Functions > Secrets άνοιξε τη σελίδα και πες μου να βάλω εγώ τρία:
+     APPLE_TEAM_ID = το Team ID,  APPLE_KEY_ID = το Key ID,  APPLE_KEY_P8 = όλο το κείμενο του αρχείου .p8
+
+4. CODEMAGIC: ξεκίνα το workflow pickbright-ios από τον κλάδο ios-app (τελευταία έκδοση του κώδικα). Αν μπερδευτεί με τα δύο προφίλ, χρησιμοποίησε το pickbright_app_store_siwa και ρώτα με πριν σβήσεις το παλιό. Αν αποτύχει, πες μου τις τελευταίες γραμμές του σφάλματος.
+   Έλεγξε ότι η νέα έκδοση φτάνει στην ομάδα Internal του TestFlight.
+
+5. ΣΤΑΜΑΤΑ εδώ και πες μου να δοκιμάσω στο iPhone: σύνδεση με Apple, σύνδεση με Google, σάρωση, διαγραφή λογαριασμού. Συνέχισε όταν σου πω ότι δουλεύουν.
+
+6. APP STORE CONNECT > Apps > PickBright > iOS App 1.0
+   Build: διάλεξε τη νεότερη έκδοση (τον μεγαλύτερο αριθμό).
+   App Review Information: βγάλε το «Sign-in required». Στα Notes γράψε:
+     No account is needed. Allow the camera and scan any food or cosmetic barcode, or tap Scan and type a number, for example 5201054017418. An optional account (Sign in with Apple or Google, in Profile) keeps the lists on another phone. It is deleted in Profile > Other > Delete account. Product data and pictures come from Open Food Facts and Open Beauty Facts under open licences. Scores are our own estimate and not medical advice.
+   Στοιχεία επικοινωνίας: δείξε μου ποια είναι γραμμένα και ρώτα με αν ισχύουν.
+   App Privacy: μένει όπως δημοσιεύτηκε (όνομα, email, User ID, περιεχόμενο χρήστη).
+   Content Rights: δείχνει στοιχεία και φωτογραφίες από τα Open Food Facts και Open Beauty Facts με ανοιχτή άδεια. Η πρόταση είναι «περιέχει υλικό τρίτων και έχουμε το δικαίωμα». Ρώτα με πριν το απαντήσεις.
+   Δες αν λείπει κάτι άλλο (π.χ. Age Rating) και πες μου τι είναι.
+
+Στο τέλος πες μου «έτοιμο για Submit» ή τι λείπει.
