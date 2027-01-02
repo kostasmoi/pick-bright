@@ -1,0 +1,13 @@
+What's New, version 1.0.1
+
+el: Πιο ακριβείς βαθμοί, επίσημες πηγές κάτω από κάθε βαθμό τροφίμου και διορθώσεις στη σύνδεση.
+en-GB: More accurate scores, official sources under every food score, and sign-in fixes.
+nl-NL: Nauwkeurigere scores, officiële bronnen onder elke voedingsscore en verbeteringen bij het inloggen.
+fr-FR: Des notes plus précises, les sources officielles sous chaque note d'aliment et des corrections de la connexion.
+de-DE: Genauere Bewertungen, offizielle Quellen unter jeder Lebensmittelbewertung und Korrekturen bei der Anmeldung.
+pl: Dokładniejsze oceny, oficjalne źródła pod każdą oceną żywności i poprawki logowania.
+ro: Punctaje mai precise, surse oficiale sub fiecare punctaj de aliment și corecturi la autentificare.
+tr: Daha doğru puanlar, her gıda puanının altında resmî kaynaklar ve giriş düzeltmeleri.
+uk: Точніші оцінки, офіційні джерела під кожною оцінкою їжі та виправлення входу.
+ar-SA: درجات أدق، ومصادر رسمية تحت كل درجة طعام، وإصلاحات في تسجيل الدخول.
+zh-Hans: 评分更准确，每个食品评分下方都有官方来源，并修复了登录问题。

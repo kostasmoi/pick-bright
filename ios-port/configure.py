@@ -45,7 +45,7 @@ shutil.copy(art / 'splash.png', splash / 'splash.png')
 pbx = root / 'App.xcodeproj' / 'project.pbxproj'
 text = pbx.read_text()
 text = re.sub(r'TARGETED_DEVICE_FAMILY = [^;]+;', 'TARGETED_DEVICE_FAMILY = 1;', text)
-text = re.sub(r'MARKETING_VERSION = [^;]+;', 'MARKETING_VERSION = 1.0.0;', text)
+text = re.sub(r'MARKETING_VERSION = [^;]+;', 'MARKETING_VERSION = 1.0.1;', text)
 text = re.sub(r'IPHONEOS_DEPLOYMENT_TARGET = [^;]+;', 'IPHONEOS_DEPLOYMENT_TARGET = 16.4;', text)
 build = os.environ.get('IOS_BUILD_NUMBER', '1')
 if not re.fullmatch(r'[0-9]+', build):
