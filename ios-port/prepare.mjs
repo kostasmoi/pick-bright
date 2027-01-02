@@ -26,15 +26,16 @@ const back = () => callbackScheme + '://auth/callback';
 const handledCodes = new Set();
 const GOOGLE = '${googleId}', GOOGLE_BACK = GOOGLE.split('.').reverse().join('.') + ':/signin';
 const random = () => [...crypto.getRandomValues(new Uint8Array(32))].map((x) => x.toString(16).padStart(2, '0')).join('');
-let asked = null;
+// Kept on the phone: iOS may close the app while Google's page is open.
+const ASKED = 'pickbright.google', takeAsked = () => { try { const x = JSON.parse(localStorage.getItem(ASKED)); return Date.now() - x.at < 9e5 ? x : null; } catch { return null; } };
 /** Google's own page, without Supabase in between. The answer comes back through the app's Google address. */
 async function googleOpen() {
-  asked = { state: random(), proof: random() };
+  const asked = { state: random(), proof: random(), at: Date.now() }; localStorage.setItem(ASKED, JSON.stringify(asked)); failed = ''; tell();
   await Browser.open({ url: 'https://accounts.google.com/o/oauth2/v2/auth?' + new URLSearchParams({ client_id: GOOGLE, redirect_uri: GOOGLE_BACK, response_type: 'code', scope: 'openid email profile', state: asked.state, code_challenge: asked.proof, code_challenge_method: 'plain', prompt: 'select_account' }) });
 }
 async function googleBack(u) {
-  const mine = asked, code = u.searchParams.get('code'); if (!mine || u.searchParams.get('state') !== mine.state) return;
-  asked = null; await Browser.close().catch(() => {}); if (!code) return;
+  const mine = takeAsked(), code = u.searchParams.get('code'); await Browser.close().catch(() => {}); if (!mine || u.searchParams.get('state') !== mine.state) return;
+  localStorage.removeItem(ASKED); if (!code) { if (u.searchParams.get('error') !== 'access_denied') throw new Error('e_other'); return; }
   const r = await CapacitorHttp.post({ url: 'https://oauth2.googleapis.com/token', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, data: new URLSearchParams({ client_id: GOOGLE, redirect_uri: GOOGLE_BACK, grant_type: 'authorization_code', code, code_verifier: mine.proof }).toString() });
   if (!r.data?.id_token) throw new Error('google ' + r.status);
   await act((c) => c.auth.signInWithIdToken({ provider: 'google', token: r.data.id_token, access_token: r.data.access_token }));
@@ -52,7 +53,7 @@ async function handleNativeLink(raw) {
     const { data, error } = await c.auth.exchangeCodeForSession(code);
     if (error) throw error;
     if (data?.redirectType === 'recovery') { recovery = true; tell(); }
-  } catch { console.warn('PickBright: account link could not be completed'); }
+  } catch (e) { console.warn('PickBright: account link could not be completed'); failed = /^e_/.test(e.message) ? e.message : navigator.onLine === false ? 'e_net' : 'e_other'; tell(); }
 }
 function startNativeLinks() {
   NativeApp.addListener('appUrlOpen', ({ url }) => handleNativeLink(url)).catch(() => {});
@@ -87,14 +88,14 @@ line('src/lib/i18n-more.js', 'PickBright için kamera kapalı. Ayarlar\'dan izin
 // An account made with Apple: ask Apple once more, end the link there, then delete. If Apple's side fails the account is still deleted.
 change('src/lib/account.js', 'export async function deleteAccount() {', `export async function deleteAccount() {
   if (user?.app_metadata?.providers?.includes('apple')) {
-    let r; try { r = await AppleLogin.authorize({ nonce: random() }); } catch (e) { console.warn('apple', e); throw new Error('e_other'); }
-    await act((c) => c.functions.invoke('apple-revoke', { body: { code: r.code } })).catch(() => {});
+    let r; try { r = await AppleLogin.authorize({ nonce: random() }); } catch (e) { console.warn('apple', e); if (e.code === 'CANCELED') throw new Error(''); }
+    if (r?.code) await act((c) => c.functions.invoke('apple-revoke', { body: { code: r.code } })).catch(() => {});
   }
  `);
 // Only Apple and Google on the iPhone: no passwords and no emails to confirm.
 change('src/ui/account.jsx', "other = useLoad(ways, []).value || [];", "list = useLoad(ways, []), other = list.value || [];");
 change('src/ui/account.jsx', "<Head title={t(mode === 'up' ? 'accNew' : mode === 'in' ? 'signIn' : 'forgot')} back />", "<Head title={t('signIn')} back /><p class=\"lead dim\">{t('accText')}</p>");
-change('src/ui/account.jsx', '<p class="dim or"><span>{t(\'orMail\')}</span></p></div>}', '</div>}{a.msg && <p class="err pad" role="alert">{t(a.msg)}</p>}{!list.loading && !other.length && <div class="pad"><p class="err" role="alert">{t(\'e_net\')}</p><button class="btn wide" onClick={list.retry}>{t(\'retry\')}</button></div>}');
+change('src/ui/account.jsx', '<p class="dim or"><span>{t(\'orMail\')}</span></p></div>}', '</div>}{(a.msg || failed) && <p class="err pad" role="alert">{t(a.msg || failed)}</p>}{!list.loading && !other.length && <div class="pad"><p class="err" role="alert">{t(\'e_net\')}</p><button class="btn wide" onClick={list.retry}>{t(\'retry\')}</button></div>}');
 change('src/ui/account.jsx', '{sent ? <p class="note" role="status">{t(sent)}</p> : <form', '{false && <form');
 change('src/ui/account.jsx', '<p class="pad swap">{mode', '<p hidden style={{ display: \'none\' }}>{mode');
 // The first release can go out without accounts: nothing leads to the sign-in page and no account code runs. IOS_ACCOUNTS=1 turns them on.
