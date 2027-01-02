@@ -50,7 +50,7 @@ for (const [c, all] of Object.entries(idx)) {
   for (const e of all) {
     const ts = tokens(e[1] + ' ' + e[2]).filter((t) => !STOP.has(t) && !/^\d+$/.test(t));
     for (const p of new Set(ts.map(prefix))) push(m3, p, [e, ts.filter((t) => t.startsWith(p))]);
-    if (e[4] && e[3] !== null && e[5] && e[6]) push(byCat, e[4], e);
+    if (e[4] && e[3] !== null && e[5] && e[6] && e[1].length > 2) push(byCat, e[4], e);
   }
   const write = (k, o) => { const s = JSON.stringify(o); big = Math.max(big, s.length); fs.writeFileSync(`${OUT}/s/${c}/${k}.json`, s); files++; };
   const out = new Map(), add = (p, o) => push(out, hash(p).toString(36), o);
