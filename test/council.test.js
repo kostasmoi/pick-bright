@@ -16,7 +16,8 @@ describe('rules', () => {
   const cream = (t) => scoreCosmetic(t, cos.rules, new Set(cos.vocab)).score;
   it('citric acid costs nothing in a cream, a fragrance allergen does', () => { const base = cream('AQUA, GLYCERIN, CETEARYL ALCOHOL, PANTHENOL'); expect(base).toBeGreaterThan(80); expect(cream('AQUA, GLYCERIN, CETEARYL ALCOHOL, PANTHENOL, CITRIC ACID')).toBe(base); expect(cream('AQUA, GLYCERIN, CETEARYL ALCOHOL, PANTHENOL, LINALOOL')).toBeLessThan(base); });
   it('sorbate and sorbitan esters cost nothing, nitrite still does', () => { const f = (a) => scoreFood({ v: [200, 5, 1, 1, null, 10, 0.5], a, t: 'x' }, add).score; expect(f(['e202'])).toBe(f([])); expect(f(['e491'])).toBe(f([])); expect(f(['e250'])).toBeLessThan(f([])); });
-  it('numbers that cannot be right give no score', () => { expect(scoreFood({ name: 'Coconut oil', v: [900, 100, 8, 0, 0, 0, 0], a: [], t: 'x', cat: 'oil' }, add).why).toBe('implausible'); });
+  it('numbers that cannot be right give no score', () => { expect(scoreFood({ name: 'Coconut oil', v: [900, 100, 8, 0, 0, 0, 0], a: [], t: 'x', cat: 'oil' }, add).why).toBe('implausible');
+    const cola = (t) => scoreFood({ name: 'Cherry cola', v: [0.04, 0, 0, 0, null, 0, 0.01], a: [], t, type: 'd', cat: 'soda' }, add); expect(cola('CARBONATED WATER, HIGH FRUCTOSE CORN SYRUP, COLOR').why).toBe('implausible'); expect(cola('Carbonated water, colour, sweeteners').score).toBeGreaterThan(50); });
 });
 describe('account', () => {
   it('does not say "deleted" when an old login could not reach the server', async () => {

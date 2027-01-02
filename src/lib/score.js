@@ -59,6 +59,8 @@ export function implausible(v, type) {
 }
 
 /** Values no such food can have: coconut and palm kernel fat are mostly saturated, plain eggs hold about 0.3 g of salt. */
+// A drink with sugar near the front of its list cannot have none in its table. Kombucha can: the culture eats it.
+const SUGAR = /^(sugar|sucre|zucker|suiker|cukier|zahar|ζαχαρη|azucar|zucchero|(high )?fructose corn syrup|high fructose|glucose.fructose|glucosestroop|invert)/, noSugar = (n, v, t, type) => type === 'd' && v[3] !== null && v[3] <= 0.5 && v[0] < 10 && !/kombucha/.test(n + t) && t.split(/[,;:(]/).slice(0, 3).some((x) => SUGAR.test(x.trim()));
 const wrongFor = (n, v) => (/^(\S+ ){0,3}(coconut oil|kokosol|kokosolie|huile de coco|olej kokosowy|ulei de cocos)\b|^λαδι καρυδασ/.test(n) && v[1] >= 80 && v[2] < v[1] * 0.6)
   || (/^(\S+ ){0,4}(eggs?|eier|eieren|oeufs|jaja|oua|αυγα)( \S+){0,3}$/.test(n) && !/pickl|sol|mayo|salat|salad|scotch|noodle|nudel|pasta|chocol|schok|liko/.test(n) && v[0] > 110 && v[0] < 180 && v[5] > 9 && v[5] < 16 && v[3] < 2 && v[6] > 2);
 
@@ -66,7 +68,7 @@ const wrongFor = (n, v) => (/^(\S+ ){0,3}(coconut oil|kokosol|kokosolie|huile de
 export function scoreFood({ v, a, t, type = '', cat = null, name = '' }, additiveRules) {
   if (type === 'a' || type === 'b' || type === 's' || type === 'p') return { score: null, why: { a: 'alcohol', b: 'baby', s: 'supplement', p: 'prepare' }[type] };
   if (!v || [0, 1, 2, 3, 5, 6].some((i) => !num(v[i]))) return { score: null, why: 'missing' };
-  if (implausible(v, type) || wrongFor(fold(name), v)) return { score: null, why: 'implausible' };
+  if (implausible(v, type) || wrongFor(fold(name), v) || noSugar(fold(name), v, fold(t || ''), type)) return { score: null, why: 'implausible' };
   const drink = type === 'd' || type === 'w';
   // Milk is judged like other dairy food, except for sugar added on top of its own.
   const c = drink ? (cat === 'milk' ? { ...FOOD, sugars: DRINK.sugars } : DRINK) : FOOD;
