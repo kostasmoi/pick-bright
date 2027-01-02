@@ -1,0 +1,61 @@
+PickBright: νέα έκδοση και απάντηση στην Apple. Όλα στον Chrome μου.
+Μη σβήσεις τίποτα χωρίς να με ρωτήσεις, μην πειράξεις άλλη εφαρμογή και ΜΗΝ πατήσεις «Submit for Review» ή «Reply». Αυτά τα πατάω εγώ.
+
+1. CODEMAGIC: ξεκίνα το workflow pickbright-ios από τον κλάδο ios-app (τελευταία έκδοση). Περίμενε να φτάσει στο TestFlight, ομάδα Internal, και πες μου τον αριθμό της.
+
+2. ΣΤΑΜΑΤΑ. Ο Κωνσταντίνος δοκιμάζει τη νέα έκδοση στο iPhone και γράφει το βίντεο:
+   Πριν: το iPhone στο νεότερο iOS, η νέα έκδοση από το TestFlight, αποσυνδεδεμένος, Μη ενοχλείτε ανοιχτό.
+   Κέντρο ελέγχου > Εγγραφή οθόνης. Μετά, με αυτή τη σειρά και αργά (περίπου 2 λεπτά):
+   α) άνοιξε το PickBright από την αρχική οθόνη, διάλεξε χώρα αν τη ζητήσει
+   β) Σάρωση, «Να επιτρέπεται» για την κάμερα, σκάναρε ένα τρόφιμο, κατέβα ως «Επίσημες πηγές» και πάτησέ το
+   γ) σκάναρε ένα καλλυντικό, πάτα Αποθήκευση
+   δ) Αναζήτηση: γράψε ένα προϊόν και άνοιξέ το
+   ε) Προφίλ > Σύνδεση > Apple. Μετά δείξε Προφίλ και Αποθηκευμένα
+   στ) Προφίλ > Άλλα > Διαγραφή λογαριασμού, επιβεβαίωσε, δείξε το μήνυμα ότι σβήστηκε
+   Σταμάτα την εγγραφή. Στο βίντεο φαίνεται το email του Apple ID: διάλεξε «Απόκρυψη email» αν δεν το θέλεις.
+
+3. APP STORE CONNECT > Apps > PickBright > iOS App 1.0
+   Build: βγάλε το παλιό, βάλε το νέο.
+   Support URL: https://pickbright.netlify.app/privacy.html (δείχνει το email μας). Όταν ανέβει η νέα ιστοσελίδα γίνεται https://pickbright.netlify.app/support.html
+   Content Rights: η εφαρμογή δείχνει υλικό τρίτων με ανοιχτή άδεια. Ρώτα με πριν το απαντήσεις.
+   Age Rating: δες τι έχει απαντηθεί στην ερώτηση για υγεία ή ευεξία και πες μου. Η εφαρμογή δίνει γενικές πληροφορίες για τρόφιμα, όχι ιατρικές συμβουλές.
+   App Review Information > Notes: βάλε το κείμενο «NOTES». Στο Attachment βάλε το βίντεο.
+   Στο μήνυμα της Apple: σύγκρινε πρώτα τις ερωτήσεις της με το κείμενο «REPLY». Αν ζητά κάτι παραπάνω, πες το μου. Βάλε το κείμενο και το βίντεο και σταμάτα πριν το στείλεις.
+
+========== NOTES ==========
+No account is needed. Allow the camera and scan any food or cosmetic barcode, or tap Scan and type a number, for example 5201054017418.
+An optional account (Sign in with Apple or Google, in Profile) keeps the lists on another phone. It is deleted in Profile > More > Delete account.
+Product data and pictures come from Open Food Facts and Open Beauty Facts under open licences. Scores are our own estimate and not medical advice. Sources: Profile > How the score works.
+There are no purchases, subscriptions or ads.
+
+========== REPLY ==========
+Hello,
+
+Thank you for the review. We uploaded a new build and answer each point below.
+
+1. Screen recording
+Attached. It was made on a physical iPhone and starts with opening the app. It shows scanning a food and a cosmetic, search, sign-in and account deletion.
+
+2. Purpose and audience
+PickBright helps shoppers understand packaged food and cosmetics. It scans a barcode and shows a score from 0 to 100, the reasons for it, the ingredients and the official sources. When there is not enough data it shows no score. It is for the general public. An account needs age 16 or older.
+
+3. How to use it
+No setup and no account are needed. Choose a country, tap Scan, allow the camera and scan a product, or type a number such as 5201054017418. An account is optional: Profile > Sign in, with Sign in with Apple or Google. To delete it: Profile > More > Delete account.
+
+4. External services
+- Supabase (server in Frankfurt): optional accounts and the saved lists of people who have one.
+- Sign in with Apple and Google Sign-In: only when the person chooses them.
+- Open Food Facts and Open Beauty Facts: product pictures, and details of products that are not in the app's own catalog. Most product data is included in the app.
+The app uses no AI service, payment service, advertising or analytics.
+
+5. Regional differences
+The features are the same everywhere. The product lists follow the country the person chooses: Greece, Netherlands, Belgium, Germany, Poland, Romania or the United Kingdom. The app is in 11 languages.
+
+6. Regulated field and third-party material
+PickBright is not a medical device. It gives general information about products, no diagnosis, treatment or personal diet advice, and it tells people to ask a doctor. The score is our own method and is explained in the app with links to its sources (UK government front-of-pack guidance, EFSA, WHO and EU Regulation 1223/2009). Product data is used under the Open Database License and pictures under CC BY-SA. Both are credited in the app, under Profile > More > Terms.
+
+7. Purchases
+The app is free. It has no in-app purchases, subscriptions or paid content.
+
+Kind regards,
+GodForge Studios
