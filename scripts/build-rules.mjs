@@ -44,6 +44,10 @@ const inForce = new Set(csv('so_II.csv').map((r) => r[0]));
 for (const [ref, list] of Object.entries(BANNED)) { if (!inForce.has(ref)) throw new Error('Annex II entry gone: ' + ref); for (const n of list) R[n] = ['p', 'II/' + ref]; }
 R.METHYLISOTHIAZOLINONE = ['r', 'V/57', '0.0015 %', 'Rinse-off products only'];
 R.METHYLCHLOROISOTHIAZOLINONE = ['r', 'V/39', '0.0015 % of a 3:1 mixture', 'Rinse-off products only'];
+// V/59 is about the mixture of the two only. Plain citric acid has no limit.
+delete R['CITRIC ACID']; delete R['SILVER CITRATE'];
+// Fluoride against tooth decay (Annex III, oral products only): approved with a maximum, like a preservative, and no reason to lose points.
+for (const [n, r] of Object.entries(R)) if (r[0] === 'r' && /FLUOR/.test(n) && /^Oral products/.test(r[3])) R[n] = ['k', ...r.slice(1)];
 // Vocabulary: names seen on at least 3 different labels.
 const count = new Map(); let labels = 0;
 for await (const l of readline.createInterface({ input: fs.createReadStream(beauty).pipe(zlib.createGunzip()) })) {
@@ -61,7 +65,12 @@ for (const b of fs.readFileSync(addFile, 'utf8').split(/\n\s*\n/)) {
   const nm = {}; for (const lg of ['el', 'nl', 'fr', 'de', 'en', 'pl', 'ro']) { const m = b.match(new RegExp(`^${lg}: *(.*)$`, 'm')); const n = m?.[1].split(',').map((x) => x.trim()).find((x) => x && !/^E ?\d+/i.test(x)); if (n) nm[lg] = n; }
   A[id] = { n: nm, ...(risk && { r: { 'en:high': 'h', 'en:moderate': 'm', 'en:no': 'n' }[risk] }), ...(g('efsa_evaluation_url') && { u: g('efsa_evaluation_url'), y: g('efsa_evaluation_date')?.slice(0, 4) }), ...(g('additives_classes') && { c: g('additives_classes').split(',')[0].trim().replace('en:', '') }) };
 }
-A.e171 = { ...A.e171, r: 'x' }; // Regulation (EU) 2022/63: no longer authorised in food
+A.e171 = { ...A.e171, r: 'x', u: 'https://eur-lex.europa.eu/eli/reg/2022/63/oj', y: '2022' }; // no longer authorised in food
+// Newer or more exact than the tags of Open Food Facts, which still show the state before these EFSA opinions.
+for (const e of ['e200', 'e202']) A[e] = { ...A[e], r: 'n', u: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC7009143', y: '2019' }; // limit raised from 3 to 11 mg/kg, not exceeded
+for (const e of ['e507', 'e508', 'e509', 'e511']) A[e] = { ...A[e], r: 'n' }; // 2019: no safety concern at the reported uses
+for (const e of ['e491', 'e492', 'e493', 'e494', 'e495']) A[e] = { ...A[e], r: 'n' }; // 2017: limit not exceeded in any group
+A.e338 = { ...A.e338, c: 'acid' };
 fs.writeFileSync('src/rules/cosmetics.json', JSON.stringify({ asOf: { III: '2026-11-04', II: '2025-05', IV: '2024-09-13', V: '2024-09-13' }, rules: R, vocab }));
 fs.writeFileSync('src/rules/additives.json', JSON.stringify(A));
 const by = {}; for (const v of Object.values(R)) by[v[0]] = (by[v[0]] || 0) + 1;

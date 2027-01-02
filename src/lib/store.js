@@ -20,13 +20,13 @@ const G = 'pickbright.gone', gone = () => { try { return JSON.parse(localStorage
 /** The person's own cosmetics. `cat` is the kind they put it under. */
 export const shelf = () => safe(async () => (await (await db()).getAll('shelf')).sort((a, b) => b.at - a.at), []);
 export const setShelf = (p, on) => safe(async () => { const d = await db(), g = gone(), k = 'shelf:' + p.code; if (on) { const { id, status, cc, ...x } = p; await d.put('shelf', { ...x, at: Date.now() }); delete g[k]; } else { await d.delete('shelf', p.code); g[k] = Date.now(); } setGone(g); changed(); });
-/** What an account keeps: the last scan of every product found, and the saved ones. */
+/** What an account keeps: the last scan of every product found, and the saved ones. Products the person added live only on this phone, so another phone could not open them. */
 export async function localItems() {
   const d = await db(), out = new Map(), s = (x, n) => String(x || '').slice(0, n);
   const item = (list, x) => ({ list, code: x.code, name: s(x.name, 200), brand: s(x.brand, 100), img: /^data:/.test(x.img || '') ? '' : s(x.img, 300), kind: x.kind === 'beauty' ? 'beauty' : 'food', score: x.score ?? null, cat: s(x.cat, 40) || null, gone: false, at: x.at });
-  for (const x of await d.getAll('scans')) if (x.status === 'found' && !(out.get('s' + x.code)?.at >= x.at)) out.set('s' + x.code, item('scan', x));
-  for (const x of await d.getAll('favs')) out.set('f' + x.code, item('fav', x));
-  for (const x of await d.getAll('shelf')) out.set('shelf:' + x.code, item('shelf', x));
+  for (const x of await d.getAll('scans')) if (x.status === 'found' && x.source !== 'me' && !(out.get('s' + x.code)?.at >= x.at)) out.set('s' + x.code, item('scan', x));
+  for (const x of await d.getAll('favs')) if (x.source !== 'me') out.set('f' + x.code, item('fav', x));
+  for (const x of await d.getAll('shelf')) if (x.source !== 'me') out.set('shelf:' + x.code, item('shelf', x));
   for (const [k, at] of Object.entries(gone())) { const onShelf = k.startsWith('shelf:'), code = k.replace('shelf:', ''), id = onShelf ? k : 'f' + k; if (!out.has(id)) out.set(id, { ...item(onShelf ? 'shelf' : 'fav', { code, at }), gone: true }); }
   return [...out.values()];
 }

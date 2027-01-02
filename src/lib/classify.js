@@ -56,17 +56,33 @@ const greekSafe = (re, s) => s.split(/[^\p{L}\p{N}]+/u).some((w) => re.test(w));
 
 const fit = (cat, v) => (cat && v && v.every((x, i) => x !== null || i === 4) && FITS[cat] && !FITS[cat](v) ? null : cat);
 
-export function classify({ cats = [], name = '', qty = '', v = null }) {
-  const c = cats.filter((x) => !x.includes('/')).map(norm).filter(Boolean), all = c.join(' | '), n = fold(name);
+// Baby milk and baby food are often filed without saying so. Brands that make nothing else count too.
+const BABY_BRAND = /^(aptamil|hipp|holle|bebivita|milupa|nutrilon|bebelac|almiron|nutribaby|beba|enfamil|novalac|sma|cow ?& ?gate|ella'?s kitchen|alete|babydream|bebiko|bobovita|olvarit|blédina|bledina|babybio)\b/;
+const BABY_NAME = /anfangsmilch|folgemilch|babymilch|sauglings|kindermilch|babybrei|milchbrei ab|\binfant (milk|formula|cereal)|follow[ -]on milk|first infant|growing up milk|zuigelingen|opvolgmelk|babyvoeding|\blait (infantile?|nourrisson|de suite|1er age|2eme age|de croissance)|mleko (poczatkowe|nastepne|modyfikowane)|lapte (praf )?(de inceput|de continuare)|ab (dem )?\d+\.? monat|βρεφικ|\bprematil\b/;
+/** Cow's milk by its numbers: [kcal, fat, satfat, sugars, fibre, protein, salt]. */
+const MILKY = (v) => v && v[0] >= 28 && v[0] <= 75 && v[1] <= 4.6 && v[3] >= 3.8 && v[3] <= 5.6 && v[5] >= 2.8 && v[5] <= 4.6 && v[6] <= 0.25;
+const MILK_NAME = /milch|\bmelk\b|\bmilks?\b|\blait\b|mleko|\blapte\b|milfina/, SOUR = /kefir|ayran|airan|\blassi\b|buttermil|karnemelk|maslanka|lait ribot/;
+// Sold by the millilitre, but nobody drinks them.
+const POURED = /oil|ol\b|olie|ελαι|sauce|saus|sos\b|so(ss|ß)e|σαλτσα|vinegar|essig|azijn|ξυδι|ξιδι|ice cream|eis\b|ijs\b|παγωτ|sirup|siroop|soup|suppe|soep|cream|sahne|room\b|κρεμα|ketchup|κετσαπ|mayo|μαγιονεζα|mustard|senf|mosterd|moutarde|musztarda|mustar\b|μουσταρδα|dressing|vinaigrette|marinad|honig|honey|honing|miel\b|μελι\b|pesto|aioli|tzatziki|hummus|apfelmus|appelmoes|applesauce|compote|\blol+(y|ies)\b|in (light )?(syrup|sirup|juice)|auf siroop|halves|halbe|halften|fruit ?cocktail|fruchtcocktail/;
+
+export function classify({ cats = [], name = '', qty = '', v = null, brand = '' }) {
+  const c = cats.filter((x) => !x.includes('/')).map(norm).filter(Boolean), all = c.join(' | ').replace(/liquid and powder/g, 'liquid'), n = fold(name);
   const free = /non alcoholic|alcohol free|alkoholfrei|alcoholvrij|0 0|bezalkoholow|fara alcool|χωρισ αλκοολ/.test(all + ' ' + n.replace(/[.,]/g, ' '));
   if (!free && (ALCO.test(all.replace(/non alcoholic beverages/g, '')) || (!c.length && (ALCO_NAME.test(n) || greekSafe(/^(ουζο|τσιπουρο|κρασι|μπυρα|μπιρα)$/, n))))) return { type: 'a', cat: null };
-  if (/baby (foods|milks)|infant|from \d+ months|follow on/.test(all)) return { type: 'b', cat: null };
+  if (/baby (foods|milks)|infant|from \d+ months|follow on/.test(all) || BABY_BRAND.test(fold(brand).trim()) || (/^gerber\b/.test(fold(brand).trim()) && !/fondue|kase|cheese|fromage|gruyere|half-half|toast/.test(n + all)) || BABY_NAME.test(n)) return { type: 'b', cat: null };
   if (/dietary supplements|bodybuilding supplements|food supplements|vitamins/.test(all) && !/\bbars\b/.test(all)) return { type: 's', cat: null };
   // Deepest category first: "Snacks | Sweet snacks | Dark chocolates" is chocolate.
   let cat = null;
   for (const broad of [false, true]) for (let i = c.length - 1; i >= 0 && cat === null; i--) if (BROAD.test(c[i]) === broad) cat = shelf(c[i]);
   cat ||= null;
   if (['chocolate', 'chocospread', 'biscuits'].includes(cat) && /breakfast cereals|mueslis/.test(all)) cat = 'cereals';
+  // Without a category the name and the numbers together are enough for milk, soured milk and pure fat.
+  const loose = !cat || cat === 'soda', sour = SOUR.test(n) || greekSafe(/^(κεφιρ|αριανι|αιρανι|ξινογαλα|ξυνογαλα)$/, n);
+  if (loose && v && sour && v[0] <= 130 && v[5] >= 1) return { type: '', cat: fit('yogurt', v) };
+  if (loose && MILKY(v) && (MILK_NAME.test(n) || greekSafe(/^γαλα$/, n)) && !PLANT_MILK.test(n)) return { type: 'd', cat: 'milk' };
+  // Chocolate milk and milk coffee: milk with sugar added, also when nobody filed it under milk.
+  if (loose && v && v[5] >= 2.7 && v[5] <= 6 && v[3] >= 3.8 && v[3] <= 20 && v[0] <= 130 && v[2] > 0 && !PLANT_MILK.test(n) && (/dairy drinks|milk drinks|milchmisch|milchgetrank|melkdrank|napoj mleczn|flavoured milks/.test(all) || (/(beverages|drinks|^$)/.test(all) && /mil[ck]h?\b|milch|melk\b|mleczny|chocomel|frijj|eiskaffee|kakao|milkshake|latte|cappuc/.test(n) && !/reis|rice|grie|pudding|dessert|porridge/.test(n)))) return { type: 'd', cat: 'milk' };
+  if (!cat && v && v[1] >= 88) cat = /butter|ghee|schmalz|smalec|\blard\b|βουτυρ|boter/.test(n) ? 'butter' : 'oil';
   if (cat === 'milk' && PLANT_MILK.test(n)) cat = 'plantmilk';
   if ((cat === 'ham' || cat === 'meat') && (VEGGIE.test(n) || /meat (alternatives|analogues)/.test(all))) cat = 'meatalt';
   if (c.some((x) => /energy drinks/.test(x))) cat = 'energydrinks';
@@ -76,11 +92,13 @@ export function classify({ cats = [], name = '', qty = '', v = null }) {
   const liquid = /\d\s*(ml|cl|dl|l|lt|ltr|liter|litre|λ)\b/i.test(fold(qty));
   if ((DRINKS.has(cat) || bev || (!cat && DRINK_NAME.test(n))) && mix && cat !== 'water' && cat !== 'yogurt') return { type: 'p', cat: null };
   let drink = DRINKS.has(cat) || (bev && (!cat || cat === 'desserts' || cat === 'fruits')) || (!cat && named);
-  if (!drink && !cat && liquid && !/oil|ol\b|olie|ελαι|sauce|saus|sos\b|σαλτσα|vinegar|essig|azijn|ξυδι|ξιδι|ice cream|eis\b|ijs\b|παγωτ|sirup|siroop|soup|suppe|soep|cream|sahne|room\b|κρεμα/.test(n)) drink = true;
-  if (!drink && !cat && !c.length && v) { const [k, f, , s, , p, na] = v; if (s >= 2 && s <= 16 && f < 0.3 && p < 0.6 && na < 0.2 && k < 75 && Math.abs(k - 4 * s) < 6) drink = true; }
+  if (!drink && !cat && liquid && !POURED.test(n)) drink = true;
+  if (!drink && !cat && !c.length && v && !POURED.test(n)) { const [k, f, , s, , p, na] = v; if (s >= 2 && s <= 16 && f < 0.3 && p < 0.6 && na < 0.2 && k < 75 && Math.abs(k - 4 * s) < 6) drink = true; }
   // Powders, syrups and concentrates that nobody drinks as sold, and solid food filed as a drink.
   if (v && drink && cat !== 'water' && v[0] > 110 && v[3] !== null) return v[3] > 18 && !(v[1] > 3) ? { type: 'p', cat: null } : { type: '', cat: DRINKS.has(cat) ? null : fit(cat, v) };
   cat = fit(cat, v);
+  // Bottled water nobody filed: the name says so and there is nothing in it.
+  if (!cat && !c.length && /(mineral|quell|tafel|heil)wasser|(mineral|spring) water|(mineraal|bron)water|eau (minerale|de source)|woda (mineralna|zrodlana)|apa (minerala|plata)|(μεταλλικο|πηγαιο) νερο/.test(n) && !/aroma|geschmack|flavou?r|smaak|gout|smak|limon|lemon|zitron|citron/.test(n) && (!v || v.every((x) => !x || x <= 0.5))) return { type: 'w', cat: 'water' };
   if (cat === 'water') return { type: v && v[3] > 0.5 ? 'd' : 'w', cat: v && v[3] > 0.5 ? 'soda' : 'water' };
   return { type: drink ? 'd' : '', cat };
 }

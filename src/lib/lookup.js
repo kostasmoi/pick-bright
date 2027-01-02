@@ -27,7 +27,7 @@ export function fromApi(p, code, kind) {
   const name = tidy(p.product_name), cats = p.categories_tags || [], im = (p.image_front_small_url || '').match(/\/(front_\w+\.\d+)\.\d+\.jpg/)?.[1] || '';
   const base = { code, name, brand: tidy(p.brands).split(',')[0].trim(), qty: p.quantity || '', img: im, t: realText(tidy(p.ingredients_text)), year: p.last_modified_t ? new Date(p.last_modified_t * 1000).getUTCFullYear() : 0, kind, live: true };
   if (kind === 'beauty') return { ...base, type: 'c', cat: classifyBeauty(cats, name), v: null, a: [], source: 'obf' };
-  return { ...base, ...classify({ cats, name, qty: base.qty, v }), v, a: addMissing((p.additives_tags || []).map((x) => x.replace('en:', '')), base.t, additives), source: 'off' };
+  return { ...base, ...classify({ cats, name, qty: base.qty, v, brand: base.brand }), v, a: addMissing((p.additives_tags || []).map((x) => x.replace('en:', '')), base.t, additives), source: 'off' };
 }
 const FIELDS = 'product_name,brands,quantity,categories_tags,ingredients_text,additives_tags,nutriments,image_front_small_url,last_modified_t';
 const api = async (host, code, kind, ms) => { const r = await json(`${host}/api/v2/product/${code}.json?fields=${FIELDS}`, ms); return r?.status === 1 && r.product ? fromApi(r.product, codeKey(code), kind) : null; };
@@ -71,5 +71,5 @@ export const beautyShelf = async (cc, cat) => ((await data(`bl/${cc}.json`)) || 
 export async function better(p, cc, s) {
   if (p.kind !== 'food' || !p.cat || s === null) return [];
   const mine = new Set(tokens(p.name)); const like = (x) => tokens(x.name).filter((t) => t.length > 3 && mine.has(t)).length;
-  return (await category(cc, p.cat)).filter((x) => x.code !== p.code && x.score >= s + 10).sort((a, b) => like(b) - like(a)).slice(0, 5);
+  return (await category(cc, p.cat)).filter((x) => x.code !== p.code && x.score >= Math.max(40, s + 10) && (p.cat !== 'butter' || !/tahini|ταχινι|hummus/.test(fold(x.name)))).sort((a, b) => like(b) - like(a)).slice(0, 5);
 }
