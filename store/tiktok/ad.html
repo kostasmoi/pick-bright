@@ -30,6 +30,9 @@ body>*{position:absolute}#navy{inset:0;background:#14213D}#yel{inset:0;backgroun
 <div class=ph id=B><div class=isl></div><div class=scr><div class=sb></div><div class=pg id=pb><img src=full-b.png><div class=num id=nb></div><div class=bd id=bb></div><div class=pt id=ptb><u></u></div></div></div></div>
 <div id=end><img src=icon.png><h1>PickBright</h1><h2>Σκάναρε πριν αγοράσεις</h2><b>Δωρεάν στο App Store</b><p>GodForge Studios</p></div>
 <script>
+if(location.search=='?en'){document.documentElement.lang='en';hook.innerHTML='<span>Do you know</span><br><span>what you’re</span><br><span>buying?</span>';hook.style.cssText='font-size:232px;top:430px';
+c1.textContent='Scan the barcode';c2.innerHTML='Get a score from&nbsp;0&nbsp;to&nbsp;100';c3.textContent='And see why';c4.textContent='Food and cosmetics';ex.textContent='Products shown are examples';
+document.querySelector('#back p').textContent='Cereal';pa.firstChild.src='full-en-a.png';pb.firstChild.src='full-en-b.png';document.querySelector('#end h2').textContent='Scan before you buy';document.querySelector('#end b').textContent='Free on the App Store'}
 const $=i=>document.getElementById(i),cl=x=>Math.max(0,Math.min(1,x)),P=(t,a,d)=>cl((t-a)/d),out=x=>1-(1-x)**4,io=x=>x<.5?4*x**3:1-(-2*x+2)**3/2,back=x=>x<=0?0:x>=1?1:1+2.2*(x-1)**3+1.2*(x-1)**2;
 const L='0001101 0011001 0010011 0111101 0100011 0110001 0101111 0111011 0110111 0001011'.split(' '),R=L.map(s=>[...s].map(c=>1-c).join('')),G=R.map(s=>[...s].reverse().join('')),PA='LGGLLG'.length&&{5:'LGGLLG'};
 const code='5200000000016',bits='101'+[...code.slice(1,7)].map((d,i)=>(PA[5][i]=='L'?L:G)[d]).join('')+'01010'+[...code.slice(7)].map(d=>R[d]).join('')+'101';
@@ -49,7 +52,7 @@ window.render=t=>{
  cam.style.display=t<4?'':'none';flash.style.opacity=t<4?0:1-P(t,4,.3);
  score(t,4.3,41,na,ba,pta);const sc=io(P(t,7.3,1.1)),s2=0;pa.style.transform=`translateY(${-sc*372-s2*70}px)`;
  const bi=out(P(t,10.05,.6)),be=io(P(t,12.9,.45));B.style.transform=`translate(${(1-bi)*1100}px,${be*1500+Math.sin(t*1.6)*5}px) rotate(${(1-bi)*9}deg)`;
- score(t,10.5,88,nb,bb,ptb);pb.style.transform=`translateY(${-io(P(t,11.7,1))*690}px)`;
+ score(t,10.5,88,nb,bb,ptb);pb.style.transform=`translateY(${-io(P(t,11.7,1))*(location.search?648:690)}px)`;
  const e=io(P(t,12.9,.4));end.style.background='#FFCE1F';end.style.clipPath=`inset(${(1-e)*100}% 0 0 0)`;
  [...end.children].forEach((x,i)=>{const k=back(P(t,13.1+i*.14,.45));x.style.opacity=P(t,13.1+i*.14,.1);const pu=i==3?1+.03*Math.max(0,Math.sin((t-14.5)*Math.PI*2))*(t>14.5):1;x.style.transform=`translateY(${(1-k)*80}px) scale(${(.8+.2*k)*pu})`});
 };render(0)</script>
